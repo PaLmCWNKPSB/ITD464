@@ -1,0 +1,1660 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ITD464 NIPA Cloud Deep Dive Presentation - Ultimate Edition</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.3.1/reset.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.3.1/reveal.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #004494;
+            --secondary: #0056b3;
+            --accent: #00a8cc;
+            --bg-light: #f8fafc;
+            --text-dark: #1e293b;
+            --text-muted: #475569;
+            --glass-bg: rgba(255, 255, 255, 0.95);
+            --card-shadow: 0 15px 35px rgba(0, 0, 0, 0.08);
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: var(--bg-light);
+        }
+
+        /* Background Image with 25% Opacity */
+        .bg-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('background.png');
+            background-size: cover;
+            background-position: center;
+            opacity: 0.25;
+            z-index: -1;
+        }
+
+        /* เอาขีดเส้นใต้ของตัวเลขหน้าออก */
+        .reveal .slide-number a {
+            text-decoration: none !important;
+            border-bottom: none !important;
+            color: #ffffff !important;
+        }
+
+        .reveal {
+            font-family: 'Sarabun', sans-serif;
+            color: var(--text-dark);
+        }
+
+        /* Typography */
+        .reveal h1 {
+            font-size: 2.3em;
+            color: var(--primary);
+            font-weight: 700;
+            text-transform: none;
+            margin-bottom: 25px;
+            line-height: 1.3;
+        }
+
+        .reveal h2 {
+            font-size: 1.6em;
+            color: var(--primary);
+            border-bottom: 4px solid var(--secondary);
+            padding-bottom: 12px;
+            margin-bottom: 30px;
+            text-align: left;
+            text-transform: none;
+            font-weight: 700;
+            display: inline-block;
+        }
+
+        .reveal h3 {
+            font-size: 1.4em;
+            color: var(--secondary);
+            margin-bottom: 15px;
+            font-weight: 600;
+            text-transform: none;
+        }
+
+        .reveal p,
+        .reveal li {
+            font-size: 24px;
+            line-height: 1.7;
+            color: var(--text-muted);
+            text-align: left;
+        }
+
+        .reveal .center {
+            text-align: center;
+        }
+
+        .highlight {
+            color: var(--secondary);
+            font-weight: bold;
+        }
+
+        /* Glass Card */
+        .glass-card {
+            background: var(--glass-bg);
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: var(--card-shadow);
+            width: 100%;
+            margin: 0 auto;
+            box-sizing: border-box;
+            border: 1px solid #e2e8f0;
+            text-align: left;
+        }
+
+        .glass-card-top {
+            border-top: 8px solid var(--secondary);
+        }
+
+        /* Corner Logo */
+        .corner-logo-wrap {
+            position: fixed;
+            bottom: 30px;
+            left: 35px;
+            width: 75px;
+            height: 75px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            overflow: hidden;
+            border: 2px solid var(--secondary);
+            transition: 0.3s;
+        }
+
+        .corner-logo-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        /* Layouts */
+        .step-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            width: 100%;
+        }
+
+        .step-item {
+            background: #f1f5f9;
+            padding: 25px;
+            border-radius: 12px;
+            border-left: 6px solid var(--secondary);
+            margin-bottom: 15px;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: start;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        /* Lists */
+        ul.custom-list {
+            list-style-type: none;
+            padding-left: 0;
+        }
+
+        ul.custom-list li {
+            margin-bottom: 12px;
+            display: flex;
+            align-items: flex-start;
+        }
+
+        ul.custom-list li::before {
+            content: "\f105";
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            color: var(--secondary);
+            margin-right: 15px;
+            margin-top: 6px;
+            font-size: 0.9em;
+        }
+
+        /* Images */
+        .img-contain {
+            max-width: 100%;
+            max-height: 400px;
+            object-fit: contain;
+            display: block;
+            margin: 0 auto 20px auto;
+        }
+
+        .img-bordered {
+            border: 4px solid #cbd5e1;
+            border-radius: 12px;
+            box-shadow: var(--card-shadow);
+            object-fit: contain;
+            background: #fff;
+        }
+
+        .business-logo {
+            height: 120px;
+            object-fit: contain;
+            margin-bottom: 25px;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .business-logo-large {
+            height: 180px;
+            object-fit: contain;
+            margin-bottom: 30px;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* กรอบรูปภาพพันธมิตรและลูกค้าที่สวยงาม */
+        .partner-img-frame {
+            height: 250px;
+            width: 100%;
+            max-width: 450px;
+            object-fit: contain;
+            margin: 0 auto 35px auto;
+            display: block;
+            background: #ffffff;
+            border: 4px solid #cbd5e1;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
+            padding: 25px;
+        }
+
+        .circle-logo {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 3px solid var(--secondary);
+            object-fit: cover;
+            background: #fff;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            margin: 0 auto 20px auto;
+            display: block;
+        }
+
+        /* Badges */
+        .badge-good {
+            background: #dcfce7;
+            color: #166534;
+            padding: 6px 14px;
+            border-radius: 8px;
+            display: inline-block;
+            font-weight: bold;
+            border: 1px solid #86efac;
+            margin-bottom: 8px;
+        }
+
+        .badge-bad {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 6px 14px;
+            border-radius: 8px;
+            display: inline-block;
+            font-weight: bold;
+            border: 1px solid #fca5a5;
+            margin-bottom: 8px;
+        }
+
+        /* Visual Chart */
+        .chart-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chart-box::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background: var(--secondary);
+        }
+
+        .chart-icon {
+            font-size: 3em;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        .fragment.fade-up {
+            transform: translateY(20px);
+            opacity: 0;
+            transition: all 0.5s ease;
+        }
+
+        .fragment.fade-up.visible {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* ----------------------------------------- */
+        /* Custom Navigation & Slide Number Styling  */
+        /* ----------------------------------------- */
+
+        /* เอฟเฟกต์ "วิ๊บ" ตอนเปลี่ยนหน้าสไลด์ */
+        .custom-nav-container button.nav-active {
+            opacity: 1 !important;
+            transform: scale(1.2) !important;
+            background: var(--secondary) !important;
+            box-shadow: 0 0 20px rgba(0, 86, 179, 0.6) !important;
+            transition: all 0.1s ease !important;
+            /* ให้สว่างวาบขึ้นมาทันที */
+        }
+
+        /* ปุ่มนำทาง (ซ้าย - โฮม - ขวา) */
+        .custom-nav-container {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            display: flex;
+            gap: 25px;
+        }
+
+        .custom-nav-container button {
+            background: var(--primary);
+            color: white;
+            border: 2px solid #fff;
+            border-radius: 50%;
+            width: 55px;
+            height: 55px;
+            font-size: 20px;
+            cursor: pointer;
+            opacity: 0.15;
+            /* ค่าเริ่มต้นจาง 15% */
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .custom-nav-container button:hover {
+            opacity: 1 !important;
+            /* เมื่อเมาส์ชี้ชัด 100% */
+            transform: scale(1.15);
+            /* ขยายขนาดขึ้นนิดนึงเวลาเมาส์ชี้ */
+            background: var(--secondary);
+        }
+
+        /* ดีไซน์ตัวเลขหน้า (Slide Number) แบบใหม่ */
+        .reveal .slide-number {
+            background: var(--primary) !important;
+            color: #ffffff !important;
+            border-radius: 20px !important;
+            padding: 8px 18px !important;
+            font-size: 18px !important;
+            font-family: 'Sarabun', sans-serif !important;
+            font-weight: bold !important;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2) !important;
+            /* ตำแหน่งใหม่: ย้ายมาอยู่มุมขวาล่างแทนลูกศรเดิม */
+            bottom: 35px !important;
+            right: 35px !important;
+            top: auto !important;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="bg-overlay"></div>
+
+    <div id="corner-logo" class="corner-logo-wrap">
+        <img src="Logo.png" alt="NIPA Small Logo" onerror="this.style.display='none'">
+    </div>
+
+    <div class="custom-nav-container">
+        <button id="nav-prev" onclick="Reveal.prev()" title="หน้าก่อนหน้า"><i class="fas fa-chevron-left"></i></button>
+        <button id="nav-home" onclick="Reveal.slide(0)" title="หน้าแรก"><i class="fas fa-home"></i></button>
+        <button id="nav-next" onclick="Reveal.next()" title="หน้าถัดไป"><i class="fas fa-chevron-right"></i></button>
+    </div>
+
+    <div class="reveal">
+        <div class="slides">
+
+            <section data-transition="fade">
+                <div class="glass-card glass-card-top" style="text-align: center; padding: 60px 40px;">
+                    <img src="Logofull.png" alt="NIPA Logo Full" style="height: 120px; margin-bottom: 30px;"
+                        onerror="this.style.display='none'">
+                    <h1 style="margin: 0;">รายงานสรุปการศึกษาผู้ให้บริการ Cloud Service</h1>
+                    <h3 style="color: #64748b; margin-top: 15px;">กรณีศึกษาเชิงลึก : บริษัท นิภา เทคโนโลยี จำกัด ( NIPA
+                        Cloud )</h3>
+
+                    <div class="fragment fade-up"
+                        style="margin-top: 40px; padding-top: 30px; border-top: 1px solid #e2e8f0;">
+                        <p class="center" style="font-size: 24px; font-weight: bold; color: var(--primary);">รายวิชา
+                            ITD464 เทคโนโลยีคลาวด์ | ภาคเรียนที่ 3/2568 ( Summer )</p>
+                        <p class="center" style="font-size: 20px; color: #4a5568; margin-top: 10px;">
+                            <b>คณะวิทยาศาสตร์และเทคโนโลยี สาขาเทคโนโลยีสารสนเทศและนวัตกรรมดิจิทัล</b></p>
+
+                        <div
+                            style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; text-align: center; font-size: 20px; margin-top: 35px;">
+                            <div>1. นายชวนากร พวงสมบัติ<br><span style="color:#64748b; font-size: 18px;">( รหัสนักศึกษา
+                                    : 68020180041 )</span></div>
+                            <div>2. น.ส.ชมพูนุช พฤกษาพรรณ<br><span style="color:#64748b; font-size: 18px;">(
+                                    รหัสนักศึกษา : 68020180043 )</span></div>
+                            <div>3. นายธีรภัทร คำชัย<br><span style="color:#64748b; font-size: 18px;">( รหัสนักศึกษา :
+                                    68020180029 )</span></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="fas fa-list-ol"></i> ลำดับหัวข้อการนำเสนอ ( Agenda : 1/2 )</h2>
+                <div class="glass-card">
+                    <ul style="list-style-type: none; padding-left: 0; font-size: 26px;">
+                        <li class="fragment fade-up" style="margin-bottom: 18px; display: flex; align-items: center;"><i
+                                class="fas fa-check-circle"
+                                style="color: var(--secondary); margin-right: 15px; font-size: 1.1em;"></i>
+                            ข้อมูลเบื้องต้น : คลาวด์ของคนไทยเพื่อคนไทย</li>
+                        <li class="fragment fade-up" style="margin-bottom: 18px; display: flex; align-items: center;"><i
+                                class="fas fa-check-circle"
+                                style="color: var(--secondary); margin-right: 15px; font-size: 1.1em;"></i>
+                            โครงสร้างพื้นฐานทางเทคโนโลยี ( Infrastructure )</li>
+                        <li class="fragment fade-up" style="margin-bottom: 18px; display: flex; align-items: center;"><i
+                                class="fas fa-check-circle"
+                                style="color: var(--secondary); margin-right: 15px; font-size: 1.1em;"></i> ผู้ก่อตั้ง
+                            วิสัยทัศน์ และ ประวัติความเป็นมา</li>
+                        <li class="fragment fade-up" style="margin-bottom: 18px; display: flex; align-items: center;"><i
+                                class="fas fa-check-circle"
+                                style="color: var(--secondary); margin-right: 15px; font-size: 1.1em;"></i>
+                            มาตรฐานสากลระดับโลก ( ISO / CSA STAR )</li>
+                        <li class="fragment fade-up" style="margin-bottom: 18px; display: flex; align-items: center;"><i
+                                class="fas fa-check-circle"
+                                style="color: var(--secondary); margin-right: 15px; font-size: 1.1em;"></i>
+                            ความมั่นคงของข้อมูล ( PCI-DSS & PDPA )</li>
+                        <li class="fragment fade-up" style="margin-bottom: 18px; display: flex; align-items: center;"><i
+                                class="fas fa-check-circle"
+                                style="color: var(--secondary); margin-right: 15px; font-size: 1.1em;"></i>
+                            วิเคราะห์เจาะลึก : จุดเด่น และ จุดด้อย ( Pros & Cons )</li>
+                        <li class="fragment fade-up" style="margin-bottom: 18px; display: flex; align-items: center;"><i
+                                class="fas fa-check-circle"
+                                style="color: var(--secondary); margin-right: 15px; font-size: 1.1em;"></i>
+                            การเปรียบเทียบผู้ให้บริการคลาวด์ในประเทศไทย</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="fas fa-list-ol"></i> ลำดับหัวข้อการนำเสนอ ( Agenda : 2/2 )</h2>
+                <div class="glass-card">
+                    <ul style="list-style-type: none; padding-left: 0; font-size: 26px;">
+                        <li class="fragment fade-up" style="margin-bottom: 18px; display: flex; align-items: center;"><i
+                                class="fas fa-check-circle"
+                                style="color: var(--secondary); margin-right: 15px; font-size: 1.1em;"></i>
+                            แพ็กเกจการประมวลผล ( NCA Instance ) และโครงสร้างราคา</li>
+                        <li class="fragment fade-up" style="margin-bottom: 18px; display: flex; align-items: center;"><i
+                                class="fas fa-check-circle"
+                                style="color: var(--secondary); margin-right: 15px; font-size: 1.1em;"></i> สิทธิพิเศษ :
+                            ทดลองใช้งานฟรี 30 วัน ( Free Trial )</li>
+                        <li class="fragment fade-up" style="margin-bottom: 18px; display: flex; align-items: center;"><i
+                                class="fas fa-check-circle"
+                                style="color: var(--secondary); margin-right: 15px; font-size: 1.1em;"></i>
+                            ขั้นตอนการลงทะเบียน และ การยืนยันตัวตน ( KYC )</li>
+                        <li class="fragment fade-up" style="margin-bottom: 18px; display: flex; align-items: center;"><i
+                                class="fas fa-check-circle"
+                                style="color: var(--secondary); margin-right: 15px; font-size: 1.1em;"></i>
+                            ขั้นตอนทางเทคนิค : การสร้างเซิร์ฟเวอร์ ( Instance Setup )</li>
+                        <li class="fragment fade-up" style="margin-bottom: 18px; display: flex; align-items: center;"><i
+                                class="fas fa-check-circle"
+                                style="color: var(--secondary); margin-right: 15px; font-size: 1.1em;"></i>
+                            ขั้นตอนทางเทคนิค : การโอนย้ายข้อมูล ( SFTP / Object Storage )</li>
+                        <li class="fragment fade-up" style="margin-bottom: 18px; display: flex; align-items: center;"><i
+                                class="fas fa-check-circle"
+                                style="color: var(--secondary); margin-right: 15px; font-size: 1.1em;"></i> ความร่วมมือ
+                            และ ฐานลูกค้าผู้ใช้งานจริง ( Partnerships & Customers )</li>
+                        <li class="fragment fade-up" style="margin-bottom: 18px; display: flex; align-items: center;"><i
+                                class="fas fa-check-circle"
+                                style="color: var(--secondary); margin-right: 15px; font-size: 1.1em;"></i>
+                            การบริการหลังการขาย และ บทสรุปการศึกษา ( Conclusion )</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="fas fa-flag"></i> 1. ข้อมูลเบื้องต้น : คลาวด์ของคนไทยเพื่อคนไทย</h2>
+                <div class="glass-card">
+                    <div class="step-item fragment fade-up">
+                        <h3 style="color: var(--primary);">NIPA Cloud ( นิภา คลาวด์ )</h3>
+                        <p style="margin: 0;">เป็นผู้ให้บริการ <b>Public Cloud</b> สัญชาติไทย 100%
+                            ที่พัฒนาเทคโนโลยีขึ้นมาด้วยวิศวกรชาวไทย เพื่อให้บริการโครงสร้างพื้นฐานระดับองค์กร (
+                            Enterprise Cloud Infrastructure ) ที่มีประสิทธิภาพเทียบเท่าแบรนด์ระดับโลก</p>
+                    </div>
+                    <div class="step-item fragment fade-up" style="background: #eef2ff; border-left-color: #4f46e5;">
+                        <h3 style="color: #4338ca;">อธิปไตยทางข้อมูล ( Data Sovereignty )</h3>
+                        <p style="margin: 0;">จุดมุ่งหมายสูงสุดคือการสร้าง <b>Sovereign Cloud</b>
+                            เพื่อปกป้องความมั่นคงทางดิจิทัลของประเทศไทย ลดการพึ่งพาเทคโนโลยีจากต่างชาติ
+                            และทำให้แน่ใจว่าข้อมูลสำคัญระดับชาติจะไม่รั่วไหลออกนอกพรมแดน</p>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="fas fa-network-wired"></i> 2. โครงสร้างพื้นฐาน ( Infrastructure )</h2>
+                <div class="glass-card detail-grid" style="align-items: center;">
+                    <div>
+                        <div class="step-item fragment fade-up" style="padding: 20px;">
+                            <h3 style="margin-bottom: 10px;">แกนหลักการประมวลผล</h3>
+                            <p style="margin: 0; font-size: 22px;">พัฒนาเทคโนโลยี <b>Software-Defined Everything</b>
+                                โดยใช้แกนหลักจากชุมชนโอเพนซอร์สระดับโลกอย่าง <b>OpenStack</b></p>
+                        </div>
+                        <div class="step-item fragment fade-up" style="padding: 20px;">
+                            <h3 style="margin-bottom: 10px;">ความปลอดภัยข้อมูล</h3>
+                            <p style="margin: 0; font-size: 22px;">ใช้ระบบจัดเก็บข้อมูลแบบกระจาย <b>Ceph Storage</b>
+                                ที่สามารถทำสำเนา ( Replicas ) ป้องกันข้อมูลสูญหายแม้เกิดเหตุฮาร์ดแวร์ขัดข้อง</p>
+                        </div>
+                        <div class="step-item fragment fade-up" style="padding: 20px;">
+                            <h3 style="margin-bottom: 10px;">เครือข่ายความเร็วสูง</h3>
+                            <p style="margin: 0; font-size: 22px;">ศูนย์ข้อมูล ( Data Center )
+                                ทั้งหมดตั้งอยู่ในประเทศไทย ส่งผลให้มีอัตราความหน่วง <b>( Low Latency )</b> ต่ำกว่า 10ms
+                            </p>
+                        </div>
+                    </div>
+                    <div class="center fragment fade-up">
+                        <img src="graphic.png" class="img-contain" style="max-height: 350px;"
+                            alt="Infrastructure Graphic" onerror="this.style.display='none'">
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="fas fa-user-tie"></i> 3. ผู้ก่อตั้งและผู้นำ ( Leadership )</h2>
+                <div class="glass-card detail-grid" style="align-items: center;">
+                    <div class="center">
+                        <img src="ผู้บริหาร.png" class="exec-img-large" alt="ดร.อภิศักดิ์ จุลยา"
+                            onerror="this.style.display='none'">
+                    </div>
+                    <div>
+                        <h3 style="font-size: 38px; color: var(--primary); margin: 0;">ดร.อภิศักดิ์ จุลยา</h3>
+                        <p style="font-size: 22px; color: var(--secondary); font-weight: bold; margin-bottom: 20px;">(
+                            Dr. Abhisak Chulya ) - CEO & Founder</p>
+
+                        <div class="step-container" style="gap: 15px;">
+                            <div class="fragment fade-up"
+                                style="background: #e0f2fe; border-left: 6px solid #0284c7; padding: 15px 20px; border-radius: 8px;">
+                                <h4 style="margin: 0 0 5px 0; font-size: 22px; color: #0369a1; font-weight: bold;"><i
+                                        class="fas fa-graduation-cap" style="margin-right: 10px;"></i>ภูมิหลังการศึกษา
+                                </h4>
+                                <p style="margin: 0; font-size: 20px; color: #0c4a6e;">มีพื้นฐานการศึกษาด้านวิศวกรรมโยธา
+                                    ( ป.ตรี - ป.เอก )</p>
+                            </div>
+
+                            <div class="fragment fade-up"
+                                style="background: #ecfdf5; border-left: 6px solid #059669; padding: 15px 20px; border-radius: 8px;">
+                                <h4 style="margin: 0 0 5px 0; font-size: 22px; color: #047857; font-weight: bold;"><i
+                                        class="fas fa-briefcase" style="margin-right: 10px;"></i>เส้นทางอาชีพ</h4>
+                                <p style="margin: 0; font-size: 20px; color: #064e3b;">มีประสบการณ์การทำงานเป็นนักวิจัย
+                                    ก่อนที่จะเปลี่ยนสายงานมาด้านเทคโนโลยีสารสนเทศ จนก่อตั้ง NIPA Cloud ขึ้นมาสำเร็จ</p>
+                            </div>
+
+                            <div class="fragment fade-up"
+                                style="background: #fffbeb; border-left: 6px solid #d97706; padding: 15px 20px; border-radius: 8px;">
+                                <h4 style="margin: 0 0 5px 0; font-size: 22px; color: #b45309; font-weight: bold;"><i
+                                        class="fas fa-trophy" style="margin-right: 10px;"></i>รางวัลแห่งเกียรติยศ</h4>
+                                <p style="margin: 0; font-size: 20px; color: #78350f;">ได้รับการยกย่องให้เป็น <b>"
+                                        บุคคลตัวอย่างในภาคธุรกิจเทคโนโลยีสารสนเทศ "</b>
+                                    จากผลงานการบุกเบิกวงการอินเทอร์เน็ตและคลาวด์ในประเทศไทย</p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="fas fa-eye"></i> 4. วิสัยทัศน์ ( Vision )</h2>
+                <div class="glass-card">
+                    <p class="center"
+                        style="font-size: 28px; color: var(--primary); font-weight: bold; margin-bottom: 30px;">"
+                        วิสัยทัศน์หลักคือการสร้าง คลาวด์สัญชาติไทย เพื่อให้บริการคนไทยและธุรกิจในประเทศไทย "</p>
+                    <div class="grid-3">
+                        <div class="step-item fragment fade-up" style="padding: 20px;">
+                            <h3 class="center" style="font-size: 22px;"><i
+                                    class="fas fa-lightbulb"></i><br>สร้างนวัตกรรมคนไทย</h3>
+                            <p style="font-size: 20px; text-align: center; margin: 0;">มุ่งมั่นพัฒนา NIPA Cloud ให้เป็น
+                                Public Cloud ที่มีมาตรฐานสากล เพื่อลดการพึ่งพาเทคโนโลยีจากต่างประเทศ</p>
+                        </div>
+                        <div class="step-item fragment fade-up"
+                            style="padding: 20px; border-left-color: var(--success);">
+                            <h3 class="center" style="font-size: 22px; color: var(--success);"><i
+                                    class="fas fa-chart-line"></i><br>ลดต้นทุนธุรกิจ</h3>
+                            <p style="font-size: 20px; text-align: center; margin: 0;">
+                                ต้องการให้องค์กรไทยเข้าถึงโครงสร้างพื้นฐานคลาวด์ที่มีประสิทธิภาพสูง ในราคาที่เข้าถึงได้
+                                เพื่อลดต้นทุนการดำเนินงาน ( Cost Optimization )</p>
+                        </div>
+                        <div class="step-item fragment fade-up"
+                            style="padding: 20px; border-left-color: var(--accent);">
+                            <h3 class="center" style="font-size: 22px; color: var(--accent);"><i
+                                    class="fas fa-broadcast-tower"></i><br>Edge Computing & 5G</h3>
+                            <p style="font-size: 20px; text-align: center; margin: 0;">มุ่งเน้นการพัฒนาโซลูชัน 5G และ
+                                Edge Cloud เพื่อรองรับเทคโนโลยียุคใหม่ร่วมกับพันธมิตรระดับประเทศ</p>
+                        </div>
+                    </div>
+                    <div class="fragment fade-up"
+                        style="margin-top: 25px; background: #fffbeb; border-left: 6px solid #f59e0b; padding: 15px; border-radius: 8px;">
+                        <p style="margin: 0; font-size: 24px; color: #92400e;"><b>โดยสรุป :</b> ดร.อภิศักดิ์ ต้องการให้
+                            NIPA Cloud เป็นรากฐานสำคัญของระบบนิเวศดิจิทัลไทย ( Digital Ecosystem )
+                            ที่มั่นคงและเชื่อถือได้</p>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="fas fa-history"></i> 5. ประวัติการก่อตั้ง และ การเปลี่ยนแปลงที่สำคัญ</h2>
+                <div class="glass-card">
+                    <div class="step-container">
+                        <div class="step-item fragment fade-up">
+                            <h3 style="margin-bottom: 10px;">ค.ศ. 1996 : จุดเริ่มต้นของอินเทอร์เน็ตไทย</h3>
+                            <p style="margin: 0;">ก่อตั้งบริษัทในชื่อ Nipa Technology
+                                ดำเนินธุรกิจในฐานะผู้ให้บริการอินเทอร์เน็ต ( ISP ) และระบบบริหารจัดการ Email
+                                รายใหญ่ของประเทศไทย</p>
+                        </div>
+                        <div class="step-item fragment fade-up">
+                            <h3 style="margin-bottom: 10px;">ค.ศ. 2012 - 2017 : การเปลี่ยนผ่านสู่ยุค Cloud</h3>
+                            <p style="margin: 0;">เริ่มการศึกษาวิจัยเชิงลึกเกี่ยวกับเทคโนโลยี OpenStack
+                                และนำไปสู่การปรับเปลี่ยนทิศทางธุรกิจ ( Pivot ) สู่การเปิดตัว <b>" NIPA Cloud "</b>
+                                ในฐานะผู้ให้บริการ Public Cloud สัญชาติไทย 100%</p>
+                        </div>
+                        <div class="step-item fragment fade-up">
+                            <h3 style="margin-bottom: 10px;">ปัจจุบัน : ยกระดับสู่มาตรฐาน Enterprise</h3>
+                            <p style="margin: 0;">พัฒนาศูนย์ข้อมูล ( Data Center ) ให้ได้รับมาตรฐานระดับ <b>Tier III</b>
+                                พร้อมทั้งผ่านการตรวจสอบมาตรฐานความปลอดภัยระดับโลก
+                                ครอบคลุมฐานลูกค้าภาครัฐและเอกชนขนาดใหญ่</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="fas fa-certificate"></i> 6.1 มาตรฐานสากล ( ISO Standards : Part 1 )</h2>
+                <div class="glass-card">
+                    <div class="step-container">
+                        <div class="fragment fade-up"
+                            style="display: flex; gap: 30px; align-items: center; background: #e0f2fe; border-left: 8px solid #0284c7; padding: 25px; border-radius: 12px; margin-bottom: 25px;">
+                            <img src="ISO27001.png" style="height: 140px; background: transparent;" alt="ISO 27001">
+                            <div>
+                                <h3 style="margin: 0 0 10px 0; border: none; padding: 0; color: #0369a1;">ISO / IEC
+                                    27001 : Information Security</h3>
+                                <p style="margin: 0; color: #0c4a6e; font-size: 22px;">
+                                    มาตรฐานสากลด้านระบบการจัดการความปลอดภัยของข้อมูล ( ISMS )
+                                    เพื่อรับรองว่ากระบวนการจัดเก็บและประมวลผลข้อมูลของลูกค้ามีความมั่นคง
+                                    ปลอดภัยจากการจารกรรมและภัยคุกคามทุกรูปแบบ</p>
+                            </div>
+                        </div>
+
+                        <div class="fragment fade-up"
+                            style="display: flex; gap: 30px; align-items: center; background: #ecfdf5; border-left: 8px solid #059669; padding: 25px; border-radius: 12px;">
+                            <img src="ISO20000-1.png" style="height: 140px; background: transparent;" alt="ISO 20000-1">
+                            <div>
+                                <h3 style="margin: 0 0 10px 0; border: none; padding: 0; color: #047857;">ISO / IEC
+                                    20000-1 : IT Service Management</h3>
+                                <p style="margin: 0; color: #064e3b; font-size: 22px;">
+                                    มาตรฐานสากลสำหรับการบริหารจัดการบริการด้านไอที ( ITSM )
+                                    ยืนยันว่าการส่งมอบบริการคลาวด์ของ NIPA มีประสิทธิภาพ มีความต่อเนื่อง
+                                    และมีการพัฒนาอย่างเป็นระบบตามมาตรฐานโลก</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="fas fa-certificate"></i> 6.1 มาตรฐานสากล ( ISO Standards : Part 2 )</h2>
+                <div class="glass-card">
+                    <div class="step-container">
+                        <div class="fragment fade-up"
+                            style="display: flex; gap: 30px; align-items: center; background: #fffbeb; border-left: 8px solid #d97706; padding: 25px; border-radius: 12px; margin-bottom: 25px;">
+                            <img src="ISO9001.png" style="height: 140px; background: transparent;" alt="ISO 9001">
+                            <div>
+                                <h3 style="margin: 0 0 10px 0; border: none; padding: 0; color: #b45309;">ISO 9001 :
+                                    Quality Management System</h3>
+                                <p style="margin: 0; color: #78350f; font-size: 22px;">มาตรฐานระบบบริหารงานคุณภาพ
+                                    รับประกันความโปร่งใสในกระบวนการทำงาน การจัดการองค์กรที่มีประสิทธิภาพ
+                                    เพื่อสร้างความพึงพอใจสูงสุดให้แก่ผู้ใช้บริการ</p>
+                            </div>
+                        </div>
+
+                        <div class="fragment fade-up"
+                            style="display: flex; gap: 30px; align-items: center; background: #f5f3ff; border-left: 8px solid #7c3aed; padding: 25px; border-radius: 12px;">
+                            <img src="ISO27701.png" style="height: 140px; background: transparent;" alt="ISO 27701">
+                            <div>
+                                <h3 style="margin: 0 0 10px 0; border: none; padding: 0; color: #5b21b6;">ISO / IEC
+                                    27701 : Privacy Information</h3>
+                                <p style="margin: 0; color: #4338ca; font-size: 22px;">มาตรฐานการจัดการข้อมูลส่วนบุคคล (
+                                    PIMS ) เสริมแกร่งจาก ISO 27001 เพื่อเน้นย้ำเรื่องความปลอดภัยของ " ข้อมูลส่วนบุคคล "
+                                    ของผู้ใช้งานตามหลักสากล</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="fas fa-star"></i> 6.2 มาตรฐานความปลอดภัยคลาวด์ : CSA STAR</h2>
+                <div class="glass-card" style="display: flex; gap: 40px; align-items: center;">
+                    <div class="center fragment fade-right" style="flex: 0.8;">
+                        <img src="CSA.png" class="img-contain" style="max-height: 400px; width: auto;" alt="CSA STAR"
+                            onerror="this.style.display='none'">
+                    </div>
+                    <div style="flex: 2;">
+                        <div class="step-item fragment fade-up"
+                            style="background: #eef2ff; border-left-color: var(--secondary); margin-bottom: 25px;">
+                            <h3 style="margin: 0 0 10px 0; border: none; padding: 0; color: var(--primary);">Cloud
+                                Security Alliance ( CSA ) STAR</h3>
+                            <p style="margin: 0; font-size: 24px; color: #1e40af;">
+                                เป็นการรับรองเฉพาะทางสำหรับระบบคลาวด์โดยเฉพาะ ยืนยันถึงความโปร่งใส ( Transparency )
+                                และมาตรการรักษาความปลอดภัยที่ผ่านการตรวจสอบอย่างเข้มขวด</p>
+                        </div>
+
+                        <div class="step-container" style="gap: 15px;">
+                            <div class="fragment fade-up"
+                                style="background: #fff; border: 1px solid #e2e8f0; border-left: 6px solid var(--accent); padding: 15px 20px; border-radius: 10px;">
+                                <p style="margin: 0; font-size: 22px;"><i class="fas fa-check"
+                                        style="color: var(--accent); margin-right: 15px;"></i>ยืนยันว่า NIPA Cloud
+                                    มีสถาปัตยกรรมที่มั่นคง ป้องกันภัยคุกคามยุคใหม่ได้แบบเรียลไทม์</p>
+                            </div>
+                            <div class="fragment fade-up"
+                                style="background: #fff; border: 1px solid #e2e8f0; border-left: 6px solid var(--accent); padding: 15px 20px; border-radius: 10px;">
+                                <p style="margin: 0; font-size: 22px;"><i class="fas fa-check"
+                                        style="color: var(--accent); margin-right: 15px;"></i>สร้างความเชื่อมั่นให้สถาบันการเงินและหน่วยงานรัฐ
+                                    ว่ามีมาตรฐานความปลอดภัยระดับเดียวกับ <b>Global Cloud</b></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="fas fa-user-shield"></i> 6.3 มาตรฐาน PCI-DSS และ การรองรับกฎหมาย PDPA</h2>
+                <div class="glass-card">
+                    <div class="step-container">
+                        <div class="step-item fragment fade-up"
+                            style="display: flex; gap: 30px; align-items: center; background: #fff; border: 1px solid #e2e8f0; border-left: 6px solid var(--secondary);">
+                            <div style="flex: 1;" class="center">
+                                <img src="PCI-DSS.png" style="max-width: 100%; height: auto;" alt="PCI-DSS"
+                                    onerror="this.style.display='none'">
+                            </div>
+                            <div style="flex: 2;">
+                                <h3>PCI-DSS Compliance</h3>
+                                <p style="font-size: 22px; margin: 0;">
+                                    มาตรฐานความปลอดภัยระดับสูงสุดสำหรับองค์กรที่ต้องจัดเก็บ ประมวลผล
+                                    หรือรับส่งข้อมูล<b>บัตรเครดิตและธุรกรรมทางการเงิน</b> มั่นใจได้ว่าทุก Transaction
+                                    ได้รับการปกป้องจากการโจรกรรมทางไซเบอร์</p>
+                            </div>
+                        </div>
+                        <div class="step-item fragment fade-up"
+                            style="display: flex; gap: 30px; align-items: center; background: #fff; border: 1px solid #e2e8f0; border-left: 6px solid var(--success);">
+                            <div style="flex: 1;" class="center">
+                                <img src="PDPA.png" style="max-width: 100%; height: auto;" alt="PDPA"
+                                    onerror="this.style.display='none'">
+                            </div>
+                            <div style="flex: 2;">
+                                <h3 style="color: var(--success);">PDPA Ready 100%</h3>
+                                <p style="font-size: 22px; margin: 0;">ด้วยนโยบาย Sovereign Cloud ที่ตั้ง Data Center
+                                    ไว้ภายในประเทศไทยทั้งหมด ข้อมูลส่วนบุคคลจึง <b>ไม่ถูกส่งออกนอกราชอาณาจักร</b>
+                                    ตอบสนอง พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคลของไทยได้อย่างสมบูรณ์แบบ</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="fas fa-plus-circle" style="color: var(--success);"></i> 7. วิเคราะห์จุดเด่น ( Strengths )
+                </h2>
+                <div class="glass-card" style="border-top: 8px solid var(--success);">
+                    <div class="step-container">
+                        <div class="step-item fragment fade-up"
+                            style="background: #ecfdf5; border-left-color: var(--success); padding: 20px;">
+                            <h3 style="color: #065f46; margin-bottom: 5px;">1. ประสิทธิภาพเครือข่าย ( Low Latency )</h3>
+                            <p style="margin: 0; font-size: 22px; color: #064e3b;">โครงข่าย Domestic Peering
+                                ทำให้อัตราการตอบสนองเร็วกว่าคลาวด์ต่างประเทศ ส่งผลดีต่อ Application
+                                ที่ต้องการความเรียลไทม์</p>
+                        </div>
+                        <div class="step-item fragment fade-up"
+                            style="background: #ecfdf5; border-left-color: var(--success); padding: 20px;">
+                            <h3 style="color: #065f46; margin-bottom: 5px;">2. ความคุ้มค่าและควบคุมงบได้ ( Cost & Free
+                                Bandwidth )</h3>
+                            <p style="margin: 0; font-size: 22px; color: #064e3b;">ให้สิทธิ์โอนย้ายข้อมูลภายในประเทศ (
+                                Data Transfer ) ฟรี ช่วยตัดปัญหา Bill Shock และไม่มีความเสี่ยงจากอัตราแลกเปลี่ยนค่าเงิน
+                            </p>
+                        </div>
+                        <div class="step-item fragment fade-up"
+                            style="background: #ecfdf5; border-left-color: var(--success); padding: 20px;">
+                            <h3 style="color: #065f46; margin-bottom: 5px;">3. การบริการหลังการขาย ( Local Expert
+                                Support )</h3>
+                            <p style="margin: 0; font-size: 22px; color: #064e3b;">ทีมวิศวกรซัพพอร์ตชาวไทยให้บริการ 24/7
+                                ไร้กำแพงภาษา ช่วยให้การกู้คืนระบบหรือปรึกษาปัญหาเชิงลึกรวดเร็วกว่าการรอ Ticket
+                                จากแบรนด์สากล</p>
+                        </div>
+                        <div class="step-item fragment fade-up"
+                            style="background: #ecfdf5; border-left-color: var(--success); padding: 20px;">
+                            <h3 style="color: #065f46; margin-bottom: 5px;">4. อธิปไตยทางข้อมูล ( Data Sovereignty &
+                                Compliance )</h3>
+                            <p style="margin: 0; font-size: 22px; color: #064e3b;">สอดคล้องกับกฎระเบียบของรัฐบาลไทย (
+                                PDPA ) อย่างชัดเจน จึงเป็นตัวเลือกอันดับต้นๆ สำหรับหน่วยงานราชการและธนาคาร</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="fas fa-minus-circle" style="color: var(--danger);"></i> 8. วิเคราะห์จุดด้อย ( Weaknesses )
+                </h2>
+                <div class="glass-card" style="border-top: 8px solid var(--danger);">
+                    <div class="step-container">
+                        <div class="step-item fragment fade-up"
+                            style="background: #fef2f2; border-left-color: var(--danger); padding: 25px;">
+                            <h3 style="color: #991b1b; margin-bottom: 10px;">1. ข้อจำกัดเรื่องศูนย์ข้อมูลต่างประเทศ (
+                                Global Nodes Coverage )</h3>
+                            <p style="margin: 0; font-size: 24px; color: #7f1d1d;">
+                                หากองค์กรมีฐานลูกค้าหลักอยู่ในทวีปอเมริกาหรือยุโรป การใช้ NIPA Cloud อาจเผชิญปัญหา
+                                Latency ที่สูงกว่าการใช้ Global Cloud อย่าง AWS หรือ Google Cloud Platform ( GCP ) ที่มี
+                                Data Center กระจายอยู่ทั่วทุกมุมโลก</p>
+                        </div>
+                        <div class="step-item fragment fade-up"
+                            style="background: #fef2f2; border-left-color: var(--danger); padding: 25px;">
+                            <h3 style="color: #991b1b; margin-bottom: 10px;">2. ระบบนิเวศน์ซอฟต์แวร์ ( Marketplace &
+                                PaaS )</h3>
+                            <p style="margin: 0; font-size: 24px; color: #7f1d1d;">บริการในกลุ่ม Platform-as-a-Service
+                                หรือเครื่องมือสำหรับนักพัฒนาซอฟต์แวร์แบบสำเร็จรูป ( One-click Deploy )
+                                ยังมีความหลากหลายและ Ecosystem ที่เล็กกว่าเมื่อเทียบกับแบรนด์ยักษ์ใหญ่ระดับสากล</p>
+                        </div>
+                        <div class="step-item fragment fade-up"
+                            style="background: #fef2f2; border-left-color: var(--danger); padding: 25px;">
+                            <h3 style="color: #991b1b; margin-bottom: 10px;">3. การรับรู้แบรนด์ระดับสากล ( Brand
+                                Awareness )</h3>
+                            <p style="margin: 0; font-size: 24px; color: #7f1d1d;">ในสายตาของนักพัฒนาระบบ ( Developer )
+                                ชาวต่างชาติ หรือองค์กรข้ามชาติขนาดใหญ่ ชื่อเสียงของ NIPA Cloud
+                                ยังคงถูกจำกัดการรับรู้อยู่ในระดับภูมิภาค</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="fas fa-balance-scale"></i> 9. เปรียบเทียบผู้ให้บริการคลาวด์ในประเทศไทย</h2>
+                <div class="glass-card" style="padding: 30px;">
+                    <div class="grid-3" style="align-items: stretch;">
+
+                        <div class="step-item fragment fade-up"
+                            style="background: #fff; border: 1px solid #e2e8f0; border-top: 6px solid var(--primary); padding: 20px; text-align: center;">
+                            <img src="Logo.png" class="circle-logo" alt="NIPA Logo" onerror="this.style.display='none'">
+                            <h3 style="color: var(--primary); margin-bottom: 15px;">NIPA Cloud</h3>
+                            <div style="text-align: left;">
+                                <div class="badge-good"><i class="fas fa-check"></i> ฟรี Bandwidth ในไทย</div>
+                                <div class="badge-good"><i class="fas fa-check"></i> Sovereign Cloud 100%</div>
+                                <div class="badge-good"><i class="fas fa-check"></i> ราคาแบบ Pay-as-you-go</div>
+                                <div class="badge-bad"><i class="fas fa-times"></i> ขาด Global Node</div>
+                            </div>
+                            <p
+                                style="font-size: 18px; margin-top: 15px; border-top: 1px solid #eee; padding-top: 15px;">
+                                <b>เหมาะสำหรับ :</b><br>Startup , SME และ องค์กรที่เน้นความคุ้มค่าและ Data Sovereignty
+                            </p>
+                        </div>
+
+                        <div class="step-item fragment fade-up"
+                            style="background: #fff; border: 1px solid #e2e8f0; border-top: 6px solid #ef4444; padding: 20px; text-align: center;">
+                            <img src="TrueIDC.png" class="circle-logo" alt="True IDC Logo"
+                                onerror="this.src='https://placehold.co/120x120?text=TrueIDC'">
+                            <h3 style="color: #ef4444; margin-bottom: 15px;">True IDC</h3>
+                            <div style="text-align: left;">
+                                <div class="badge-good"><i class="fas fa-check"></i> บริการ Data Center ใหญ่</div>
+                                <div class="badge-good"><i class="fas fa-check"></i> เชื่อมโยง Multi-Cloud โลก</div>
+                                <div class="badge-bad"><i class="fas fa-times"></i> ราคาสูงกว่า ( Enterprise )</div>
+                                <div class="badge-bad"><i class="fas fa-times"></i> ความยืดหยุ่นแพ็กเกจย่อย</div>
+                            </div>
+                            <p
+                                style="font-size: 18px; margin-top: 15px; border-top: 1px solid #eee; padding-top: 15px;">
+                                <b>เหมาะสำหรับ :</b><br>องค์กรขนาดใหญ่ระดับสากล และ ธนาคารพาณิชย์ยักษ์ใหญ่</p>
+                        </div>
+
+                        <div class="step-item fragment fade-up"
+                            style="background: #fff; border: 1px solid #e2e8f0; border-top: 6px solid #3b82f6; padding: 20px; text-align: center;">
+                            <img src="INET.png" class="circle-logo" alt="INET Logo"
+                                onerror="this.src='https://placehold.co/120x120?text=INET'">
+                            <h3 style="color: #3b82f6; margin-bottom: 15px;">INET</h3>
+                            <div style="text-align: left;">
+                                <div class="badge-good"><i class="fas fa-check"></i> โซลูชันภาครัฐครบวงจร</div>
+                                <div class="badge-good"><i class="fas fa-check"></i> บริการ e-Tax / e-Document</div>
+                                <div class="badge-bad"><i class="fas fa-times"></i> สัญญาแบบเหมาจ่าย ( Contract )</div>
+                                <div class="badge-bad"><i class="fas fa-times"></i> ไม่เหมาะกับงาน Auto-Scale</div>
+                            </div>
+                            <p
+                                style="font-size: 18px; margin-top: 15px; border-top: 1px solid #eee; padding-top: 15px;">
+                                <b>เหมาะสำหรับ :</b><br>หน่วยงานราชการ , กระทรวง และ รัฐวิสาหกิจแบบดั้งเดิม</p>
+                        </div>
+
+                    </div>
+                    <div class="center fragment fade-up" style="margin-top: 20px;">
+                        <span style="font-size: 18px; color: var(--text-muted);">
+                            <span class="badge-good">สีเขียวอ่อน</span> = ข้อดี / จุดเด่น &nbsp;&nbsp;|&nbsp;&nbsp;
+                            <span class="badge-bad">สีแดงอ่อน</span> = ข้อเสีย / จุดด้อย
+                        </span>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="fas fa-server"></i> 10. แพ็กเกจการประมวลผล ( NCA Instance )</h2>
+                <div class="glass-card">
+                    <p style="margin-bottom: 25px; text-align: center; font-size: 26px;"><b>โครงสร้างสเปกและราคาแบบ
+                            Pay-as-you-go ( ประมาณการต่อเดือน )</b></p>
+
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;">
+
+                        <div class="fragment fade-up"
+                            style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 25px; text-align: center; position: relative;">
+                            <div
+                                style="width: 100%; height: 6px; background: #94a3b8; position: absolute; top: 0; left: 0; border-radius: 12px 12px 0 0;">
+                            </div>
+                            <i class="fas fa-seedling" style="font-size: 3em; color: #64748b; margin-bottom: 15px;"></i>
+                            <h3 style="color: var(--primary); margin-bottom: 5px; font-size: 28px;">NCA-XS</h3>
+                            <p style="font-size: 18px; color: #94a3b8; margin-bottom: 20px;">( Entry Level )</p>
+                            <p style="font-size: 24px; font-weight: bold; margin-bottom: 5px; text-align: center;">1
+                                vCPU</p>
+                            <p style="font-size: 24px; font-weight: bold; margin-bottom: 5px; text-align: center;">2 GB
+                                RAM</p>
+                            <p style="font-size: 24px; font-weight: bold; margin-bottom: 25px; text-align: center;">30
+                                GB SSD</p>
+                            <div
+                                style="background: #f1f5f9; padding: 12px; border-radius: 8px; color: #475569; font-weight: bold; font-size: 26px;">
+                                ~ 350 บาท</div>
+                        </div>
+
+                        <div class="fragment fade-up"
+                            style="background: #fff; border: 2px solid var(--accent); border-radius: 12px; padding: 25px; text-align: center; position: relative; box-shadow: 0 10px 25px rgba(0,168,204,0.15); transform: scale(1.05); z-index: 10;">
+                            <div
+                                style="position: absolute; top: 0; right: 0; background: var(--accent); color: #fff; font-size: 16px; padding: 6px 15px; font-weight: bold; border-radius: 0 10px 0 10px;">
+                                ยอดนิยม</div>
+                            <div
+                                style="width: 100%; height: 6px; background: var(--accent); position: absolute; top: 0; left: 0; border-radius: 12px 12px 0 0;">
+                            </div>
+                            <i class="fas fa-fire"
+                                style="font-size: 3.5em; color: var(--accent); margin-bottom: 15px;"></i>
+                            <h3 style="color: var(--accent); margin-bottom: 5px; font-size: 32px;">NCA-S</h3>
+                            <p style="font-size: 18px; color: #94a3b8; margin-bottom: 20px;">( Best Value )</p>
+                            <p
+                                style="font-size: 26px; font-weight: bold; margin-bottom: 5px; text-align: center; color: var(--text-dark);">
+                                2 vCPU</p>
+                            <p
+                                style="font-size: 26px; font-weight: bold; margin-bottom: 5px; text-align: center; color: var(--text-dark);">
+                                4 GB RAM</p>
+                            <p
+                                style="font-size: 26px; font-weight: bold; margin-bottom: 25px; text-align: center; color: var(--text-dark);">
+                                50 GB SSD</p>
+                            <div
+                                style="background: #e0f2fe; padding: 15px; border-radius: 8px; color: var(--accent); font-weight: bold; font-size: 30px;">
+                                ~ 700 บาท</div>
+                        </div>
+
+                        <div class="fragment fade-up"
+                            style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 25px; text-align: center; position: relative;">
+                            <div
+                                style="width: 100%; height: 6px; background: var(--primary); position: absolute; top: 0; left: 0; border-radius: 12px 12px 0 0;">
+                            </div>
+                            <i class="fas fa-building"
+                                style="font-size: 3em; color: var(--primary); margin-bottom: 15px;"></i>
+                            <h3 style="color: var(--primary); margin-bottom: 5px; font-size: 28px;">NCA-M</h3>
+                            <p style="font-size: 18px; color: #94a3b8; margin-bottom: 20px;">( Enterprise )</p>
+                            <p style="font-size: 24px; font-weight: bold; margin-bottom: 5px; text-align: center;">4
+                                vCPU</p>
+                            <p style="font-size: 24px; font-weight: bold; margin-bottom: 5px; text-align: center;">8 GB
+                                RAM</p>
+                            <p style="font-size: 24px; font-weight: bold; margin-bottom: 25px; text-align: center;">80
+                                GB SSD</p>
+                            <div
+                                style="background: #eef2ff; padding: 12px; border-radius: 8px; color: var(--primary); font-weight: bold; font-size: 26px;">
+                                ~ 1,400 บาท</div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="fas fa-gift"></i> 11. สิทธิพิเศษ : ทดลองใช้งานฟรี 30 วัน ( Free Trial )</h2>
+                <div class="glass-card"
+                    style="display: flex; gap: 30px; align-items: center; padding-top: 20px; padding-bottom: 20px;">
+
+                    <div class="center fragment fade-right" style="flex: 1;">
+                        <img src="ทดลองใช้.PNG" class="img-bordered"
+                            style="width: 100%; max-width: 250px; max-height: 450px; object-fit: contain; margin: 0 auto;"
+                            alt="หน้าทดลองใช้" onerror="this.style.display='none'">
+                    </div>
+
+                    <div style="flex: 2;">
+                        <div class="info-tag"
+                            style="background: #fce7f3; color: #be185d; border-color: #fbcfe8; margin-bottom: 10px; padding: 4px 12px; font-size: 16px;">
+                            Highlight Program</div>
+                        <p style="font-size: 20px; margin-bottom: 15px; color: var(--text-dark);">NIPA Cloud
+                            มอบโอกาสให้องค์กรและนักพัฒนาได้สัมผัสประสบการณ์การใช้งานระบบคลาวด์มาตรฐานสากล
+                            โดยไม่มีข้อผูกมัด :</p>
+
+                        <div class="step-container" style="gap: 10px;">
+
+                            <div class="step-item fragment fade-up"
+                                style="background: #fdf2f8; border-left: 6px solid #ec4899; padding: 12px 20px; margin-bottom: 0;">
+                                <h3
+                                    style="color: #be185d; margin: 0 0 5px 0; font-size: 20px; border: none; padding: 0; display: block;">
+                                    <i class="fas fa-credit-card" style="margin-right: 10px;"></i>รับเครดิตทดลองฟรี</h3>
+                                <p style="margin: 0; font-size: 18px; color: #831843; display: block;">
+                                    สำหรับผู้ใช้งานใหม่ สามารถสร้าง Cloud Server และระบบ Object Storage
+                                    ได้เต็มรูปแบบตลอดระยะเวลา 30 วัน</p>
+                            </div>
+
+                            <div class="step-item fragment fade-up"
+                                style="background: #fdf2f8; border-left: 6px solid #ec4899; padding: 12px 20px; margin-bottom: 0;">
+                                <h3
+                                    style="color: #be185d; margin: 0 0 5px 0; font-size: 20px; border: none; padding: 0; display: block;">
+                                    <i class="fas fa-shield-alt" style="margin-right: 10px;"></i>ลดความเสี่ยงองค์กร</h3>
+                                <p style="margin: 0; font-size: 18px; color: #831843; display: block;">
+                                    ธุรกิจสามารถทดสอบประสิทธิภาพระบบ ( Proof of Concept : POC )
+                                    ได้จริงก่อนการตัดสินใจย้ายข้อมูล ( Migration ) แบบถาวร</p>
+                            </div>
+
+                            <div class="step-item fragment fade-up"
+                                style="background: #fdf2f8; border-left: 6px solid #ec4899; padding: 12px 20px; margin-bottom: 0;">
+                                <h3
+                                    style="color: #be185d; margin: 0 0 5px 0; font-size: 20px; border: none; padding: 0; display: block;">
+                                    <i class="fas fa-user-tie" style="margin-right: 10px;"></i>ที่ปรึกษาจากวิศวกรไทย
+                                </h3>
+                                <p style="margin: 0; font-size: 18px; color: #831843; display: block;">
+                                    รับบริการช่วยเหลือและคำแนะนำด้านสถาปัตยกรรมระบบตลอด 24 ชั่วโมง <b
+                                        style="color: #be185d;">โดยไม่มีค่าใช้จ่ายแอบแฝง</b></p>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="fas fa-envelope"></i> 12. ขั้นตอนการลงทะเบียน ( Step 1 : Email )</h2>
+                <div class="glass-card"
+                    style="display: flex; gap: 30px; align-items: center; padding-top: 25px; padding-bottom: 20px;">
+
+                    <div class="center fragment fade-right" style="flex: 1;">
+                        <img src="email.PNG" class="img-bordered"
+                            style="width: 100%; max-width: 250px; max-height: 480px; object-fit: contain; margin: 0 auto;"
+                            alt="หน้ากรอก Email" onerror="this.style.display='none'">
+                    </div>
+
+                    <div style="flex: 2;">
+                        <h3
+                            style="font-size: 24px; font-weight: bold; color: var(--primary); margin-bottom: 15px; border: none; padding: 0;">
+                            การสร้างบัญชี และ ยืนยันอีเมล</h3>
+
+                        <div class="step-container" style="gap: 8px;">
+                            <div class="step-item fragment fade-up"
+                                style="background: #eff6ff; border-left: 6px solid #3b82f6; padding: 12px 15px;">
+                                <h4 style="margin: 0 0 3px 0; font-size: 20px; color: #1d4ed8; font-weight: bold;">1.
+                                    ระบุอีเมลองค์กรหรือส่วนตัว</h4>
+                                <p style="margin: 0; font-size: 18px; color: #1e3a8a;">เข้าสู่ระบบผ่าน
+                                    <code>identity.nipa.cloud</code> และกรอกอีเมลเพื่อเริ่มเปิดบัญชีใหม่</p>
+                            </div>
+
+                            <div class="step-item fragment fade-up"
+                                style="background: #eff6ff; border-left: 6px solid #3b82f6; padding: 12px 15px;">
+                                <h4 style="margin: 0 0 3px 0; font-size: 20px; color: #1d4ed8; font-weight: bold;">2.
+                                    ตรวจสอบกล่องจดหมาย</h4>
+                                <p style="margin: 0; font-size: 18px; color: #1e3a8a;">ระบบอัตโนมัติจะจัดส่งลิงก์
+                                    Activation ไปยังอีเมลของคุณ โดยมาจากผู้ส่ง <code>no-reply@nipa.cloud</code></p>
+                            </div>
+
+                            <div class="step-item fragment fade-up"
+                                style="background: #eff6ff; border-left: 6px solid #3b82f6; padding: 12px 15px;">
+                                <h4 style="margin: 0 0 3px 0; font-size: 20px; color: #1d4ed8; font-weight: bold;">3.
+                                    ยืนยันการเปิดบัญชี</h4>
+                                <p style="margin: 0; font-size: 18px; color: #1e3a8a;">ผู้ใช้งานต้องคลิกที่ปุ่ม <b
+                                        style="color: #1d4ed8;">" Activate Account "</b> ภายในอีเมล
+                                    เพื่อยืนยันตัวตนเบื้องต้น</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="fas fa-envelope-open-text"></i> 13. ขั้นตอนการลงทะเบียน ( Step 2 : Activation )</h2>
+                <div class="glass-card detail-grid" style="align-items: center;">
+                    <div class="center fragment fade-up">
+                        <img src="mailnipa.png" class="img-bordered"
+                            style="max-height: 400px; width: 100%; object-fit: cover;" alt="อีเมลยืนยัน"
+                            onerror="this.src='https://placehold.co/400x300?text=Email+Inbox'">
+                    </div>
+                    <div>
+                        <div class="step-item fragment fade-up"
+                            style="background: #f0fdf4; border-left-color: var(--success);">
+                            <h3 style="color: #065f46; margin-bottom: 10px;">การรับรองอีเมลสำเร็จ</h3>
+                            <p style="font-size: 22px; margin: 0; color: #064e3b;">
+                                เมื่อคลิกปุ่มยืนยันจากหน้าต่างกล่องข้อความ ระบบจะทำการเชื่อมโยงอีเมล ( Binding )
+                                เข้ากับระบบฐานข้อมูลของ NIPA Identity ทันที
+                                เพื่อนำไปสู่ขั้นตอนการรับรองตัวบุคคลจริงในสเตปถัดไป</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="fas fa-mobile-alt"></i> 14. ขั้นตอนการลงทะเบียน ( Step 3 : OTP Verification )</h2>
+                <div class="glass-card"
+                    style="display: flex; gap: 30px; align-items: center; padding-top: 25px; padding-bottom: 20px;">
+
+                    <div class="center fragment fade-right" style="flex: 1;">
+                        <img src="mobile.png" class="img-bordered"
+                            style="width: 100%; max-width: 250px; max-height: 480px; object-fit: contain; margin: 0 auto;"
+                            alt="หน้า OTP" onerror="this.src='https://placehold.co/300x400?text=Mobile+OTP'">
+                    </div>
+
+                    <div style="flex: 2;">
+                        <h3
+                            style="font-size: 24px; font-weight: bold; color: var(--primary); margin-bottom: 15px; border: none; padding: 0;">
+                            การยืนยันเบอร์โทรศัพท์ ( 2-Factor )</h3>
+
+                        <div class="step-container" style="gap: 8px;">
+                            <div class="step-item fragment fade-up"
+                                style="background: #f5f3ff; border-left: 6px solid #8b5cf6; padding: 12px 15px;">
+                                <h4 style="margin: 0 0 3px 0; font-size: 20px; color: #6d28d9; font-weight: bold;">4.
+                                    ระบุเบอร์โทรศัพท์</h4>
+                                <p style="margin: 0; font-size: 18px; color: #4c1d95;">เพื่อความปลอดภัยขั้นสูงสุด ( KYC
+                                    ) ผู้ใช้งานจำเป็นต้องระบุหมายเลขโทรศัพท์มือถือที่ใช้งานจริง ( +66 )</p>
+                            </div>
+                            <div class="step-item fragment fade-up"
+                                style="background: #f5f3ff; border-left: 6px solid #8b5cf6; padding: 12px 15px;">
+                                <h4 style="margin: 0 0 3px 0; font-size: 20px; color: #6d28d9; font-weight: bold;">5.
+                                    รับรหัส SMS OTP</h4>
+                                <p style="margin: 0; font-size: 18px; color: #4c1d95;">
+                                    ระบบจะจัดส่งรหัสผ่านแบบใช้ครั้งเดียว ( SMS OTP ) จำนวน 6 หลัก
+                                    ไปยังเบอร์โทรศัพท์ดังกล่าว</p>
+                            </div>
+                            <div class="step-item fragment fade-up"
+                                style="background: #f5f3ff; border-left: 6px solid #8b5cf6; padding: 12px 15px;">
+                                <h4 style="margin: 0 0 3px 0; font-size: 20px; color: #6d28d9; font-weight: bold;">6.
+                                    ป้องกันการถูกสวมรอย</h4>
+                                <p style="margin: 0; font-size: 18px; color: #4c1d95;">
+                                    นำรหัสผ่านที่ได้รับมากรอกในระบบภายในเวลาที่กำหนด เพื่อป้องกันการสร้างบัญชีปลอม</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="fas fa-id-card"></i> 15. ขั้นตอนการลงทะเบียน ( Step 4 : Profile Info )</h2>
+                <div class="glass-card"
+                    style="display: flex; gap: 30px; align-items: center; padding-top: 25px; padding-bottom: 20px;">
+
+                    <div class="center fragment fade-right" style="flex: 1;">
+                        <img src="profile.png" class="img-bordered"
+                            style="width: 100%; max-width: 250px; max-height: 480px; object-fit: contain; margin: 0 auto;"
+                            alt="หน้า Profile" onerror="this.src='https://placehold.co/300x400?text=Profile+Setup'">
+                    </div>
+
+                    <div style="flex: 2;">
+                        <h3
+                            style="font-size: 24px; font-weight: bold; color: var(--primary); margin-bottom: 15px; border: none; padding: 0;">
+                            การระบุข้อมูลส่วนบุคคล</h3>
+
+                        <div class="step-container" style="gap: 8px;">
+                            <div class="step-item fragment fade-up"
+                                style="background: #f0fdfa; border-left: 6px solid #0d9488; padding: 12px 15px;">
+                                <h4 style="margin: 0 0 3px 0; font-size: 20px; color: #0f766e; font-weight: bold;">7.
+                                    กรอกรายละเอียดข้อมูล</h4>
+                                <p style="margin: 0; font-size: 18px; color: #115e59;">ระบุชื่อ-นามสกุล ที่อยู่
+                                    และรหัสไปรษณีย์อย่างครบถ้วนตามความเป็นจริง</p>
+                            </div>
+                            <div class="step-item fragment fade-up"
+                                style="background: #f0fdfa; border-left: 6px solid #0d9488; padding: 12px 15px;">
+                                <h4 style="margin: 0 0 3px 0; font-size: 20px; color: #0f766e; font-weight: bold;">8.
+                                    ประโยชน์ด้านภาษี</h4>
+                                <p style="margin: 0; font-size: 18px; color: #115e59;">
+                                    ข้อมูลเหล่านี้จำเป็นอย่างยิ่งสำหรับการออกเอกสาร ใบเสร็จรับเงิน และ ใบกำกับภาษี ( Tax
+                                    Invoice ) ให้ถูกต้องตามกฎหมาย</p>
+                            </div>
+                            <div class="step-item fragment fade-up"
+                                style="background: #f0fdfa; border-left: 6px solid #0d9488; padding: 12px 15px;">
+                                <h4 style="margin: 0 0 3px 0; font-size: 20px; color: #0f766e; font-weight: bold;">9.
+                                    พร้อมใช้งานระบบทันที</h4>
+                                <p style="margin: 0; font-size: 18px; color: #115e59;">เมื่อเสร็จสิ้นกระบวนการ
+                                    ผู้ใช้งานสามารถเริ่มตั้งค่าระบบ NIPA Cloud Space ได้ทันที</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="fas fa-cogs"></i> 16. ขั้นตอนทางเทคนิค : การสร้างเซิร์ฟเวอร์ ( Instance Setup )</h2>
+                <div class="glass-card">
+                    <p style="font-size: 26px; margin-bottom: 25px; font-weight: bold; color: var(--primary);">
+                        เพื่อให้ได้มาซึ่งเซิร์ฟเวอร์ที่มีประสิทธิภาพและปลอดภัย ต้องกำหนดค่าพื้นฐานดังต่อไปนี้ :</p>
+
+                    <div class="detail-grid" style="gap: 25px;">
+
+                        <div class="step-item fragment fade-up"
+                            style="background: #eff6ff; border-left-color: #3b82f6; padding: 20px; margin: 0;">
+                            <h3 style="color: #1d4ed8; font-size: 24px; margin: 0 0 10px 0; border: none; padding: 0;">
+                                <i class="fas fa-microchip" style="margin-right: 10px;"></i>1. เลือกสเปก ( Flavor )</h3>
+                            <p style="margin: 0; font-size: 20px; color: #1e3a8a;">ระบุแพ็กเกจทรัพยากร เช่น vCPU , RAM
+                                และ ความจุ SSD ( เช่น เลือกรุ่น NCA-S )</p>
+                        </div>
+
+                        <div class="step-item fragment fade-up"
+                            style="background: #fdf4ff; border-left-color: #a855f7; padding: 20px; margin: 0;">
+                            <h3 style="color: #7e22ce; font-size: 24px; margin: 0 0 10px 0; border: none; padding: 0;">
+                                <i class="fas fa-compact-disc" style="margin-right: 10px;"></i>2. เลือกระบบปฏิบัติการ (
+                                OS )</h3>
+                            <p style="margin: 0; font-size: 20px; color: #4c1d95;">เลือก Image
+                                ของระบบปฏิบัติการที่ต้องการ ไม่ว่าจะเป็น Ubuntu , CentOS หรือ Windows Server</p>
+                        </div>
+
+                        <div class="step-item fragment fade-up"
+                            style="background: #fffbeb; border-left-color: #f59e0b; padding: 20px; margin: 0;">
+                            <h3 style="color: #b45309; font-size: 24px; margin: 0 0 10px 0; border: none; padding: 0;">
+                                <i class="fas fa-key" style="margin-right: 10px;"></i>3. สร้างกุญแจ ( Key Pair )</h3>
+                            <p style="margin: 0; font-size: 20px; color: #78350f;">ดาวน์โหลดไฟล์กุญแจเข้ารหัส ( .pem /
+                                .ppk ) เพื่อนำไปใช้ล็อกอินรีโมทผ่าน SSH แทนการพิมพ์รหัสผ่าน ป้องกันการเดารหัส (
+                                Brute-force )</p>
+                        </div>
+
+                        <div class="step-item fragment fade-up"
+                            style="background: #f0fdf4; border-left-color: #22c55e; padding: 20px; margin: 0;">
+                            <h3 style="color: #15803d; font-size: 24px; margin: 0 0 10px 0; border: none; padding: 0;">
+                                <i class="fas fa-firewall" style="margin-right: 10px;"></i>4. ความปลอดภัย ( Security
+                                Group )</h3>
+                            <p style="margin: 0; font-size: 20px; color: #14532d;">ตั้งค่า Firewall ล่วงหน้า
+                                เพื่ออนุญาตพอร์ตสื่อสารที่จำเป็น เช่น <b>Port 22 ( SSH )</b> สำหรับเข้าจัดการระบบ และ
+                                <b>Port 80/443</b> สำหรับเปิดหน้าเว็บไซต์</p>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="fas fa-exchange-alt"></i> 17. ขั้นตอนทางเทคนิค : โอนย้ายข้อมูล ( File Deployment )</h2>
+                <div class="glass-card detail-grid" style="align-items: center; gap: 40px;">
+
+                    <div class="center fragment fade-right" style="flex: 1;">
+                        <img src="graphic.png" class="img-contain"
+                            style="max-height: 320px; max-width: 320px; opacity: 0.95; margin-bottom: 15px;"
+                            alt="Data Transfer Graphic" onerror="this.style.display='none'">
+                        <p style="font-size: 18px; color: var(--text-muted); font-style: italic; text-align: center;">
+                            ภาพจำลองลักษณะการรับ - ส่งข้อมูล Client-to-Server</p>
+                    </div>
+
+                    <div style="flex: 2;">
+                        <div class="info-tag"
+                            style="background: #e0f2fe; color: #0369a1; border-color: #bae6fd; margin-bottom: 15px;">
+                            โปรโตคอล SFTP ( Secure File Transfer Protocol )</div>
+                        <p style="font-size: 22px; margin-bottom: 20px; color: var(--text-dark); font-weight: bold;">
+                            การส่งไฟล์ระดับโฟลเดอร์ผ่านอุโมงค์ข้อมูลที่มีการเข้ารหัส เพื่อความปลอดภัยสูงสุด</p>
+
+                        <div class="step-container" style="gap: 12px;">
+                            <div class="step-item fragment fade-up"
+                                style="background: #fff; border: 1px solid #e2e8f0; border-left: 6px solid var(--secondary); padding: 12px 20px; margin: 0;">
+                                <h4
+                                    style="margin: 0 0 5px 0; font-size: 20px; color: var(--primary); font-weight: bold; border: none; padding: 0;">
+                                    1. เตรียมซอฟต์แวร์</h4>
+                                <p style="margin: 0; font-size: 18px; color: var(--text-muted);">ดาวน์โหลดและติดตั้ง
+                                    FileZilla หรือ WinSCP ลงบนเครื่อง Client</p>
+                            </div>
+                            <div class="step-item fragment fade-up"
+                                style="background: #fff; border: 1px solid #e2e8f0; border-left: 6px solid var(--secondary); padding: 12px 20px; margin: 0;">
+                                <h4
+                                    style="margin: 0 0 5px 0; font-size: 20px; color: var(--primary); font-weight: bold; border: none; padding: 0;">
+                                    2. ตั้งค่าการเชื่อมต่อ</h4>
+                                <p style="margin: 0; font-size: 18px; color: var(--text-muted);">นำ Public IP Address
+                                    ของเซิร์ฟเวอร์ มาระบุในช่อง Host ของโปรแกรม</p>
+                            </div>
+                            <div class="step-item fragment fade-up"
+                                style="background: #fff; border: 1px solid #e2e8f0; border-left: 6px solid var(--secondary); padding: 12px 20px; margin: 0;">
+                                <h4
+                                    style="margin: 0 0 5px 0; font-size: 20px; color: var(--primary); font-weight: bold; border: none; padding: 0;">
+                                    3. ยืนยันตัวตน</h4>
+                                <p style="margin: 0; font-size: 18px; color: var(--text-muted);">แนบไฟล์ Private Key (
+                                    .pem / .ppk ) เข้าไปในตั้งค่าโปรแกรมเพื่อใช้ยืนยันสิทธิ์</p>
+                            </div>
+                            <div class="step-item fragment fade-up"
+                                style="background: #fff; border: 1px solid #e2e8f0; border-left: 6px solid var(--secondary); padding: 12px 20px; margin: 0;">
+                                <h4
+                                    style="margin: 0 0 5px 0; font-size: 20px; color: var(--primary); font-weight: bold; border: none; padding: 0;">
+                                    4. อัปโหลดข้อมูล</h4>
+                                <p style="margin: 0; font-size: 18px; color: var(--text-muted);">เชื่อมต่อผ่าน Port 22
+                                    และลากวาง ( Drag & Drop ) ไฟล์ไปไว้ใน Directory ปลายทาง</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="fas fa-handshake"></i> 18.1 ความร่วมมือและพันธมิตร : โครงการ VAYU Cloud</h2>
+                <div class="glass-card center">
+                    <img src="ธนาคารกรุงไทย.png" class="partner-img-frame" alt="KTBCS Logo"
+                        onerror="this.style.display='none'">
+                    <div class="step-item"
+                        style="border-left: none; border-top: 6px solid var(--primary); text-align: center; max-width: 1000px; margin: 0 auto; background: #f8fafc; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
+                        <h3 style="border: none; color: var(--primary); margin-bottom: 15px;">ธนาคารกรุงไทย ( KTBCS ) :
+                            ลูกค้ารายใหญ่ระดับ Enterprise</h3>
+                        <p style="font-size: 24px; text-align: center; margin: 0; line-height: 1.6;">
+                            เกิดการบูรณาการระบบร่วมพัฒนาระบบ <b>VAYU Cloud</b> ซึ่งเป็นโครงสร้างพื้นฐานไอทีด้าน Cloud
+                            สำหรับองค์กรขนาดใหญ่
+                            เพื่อลดต้นทุนการจัดการไอทีและยกระดับความปลอดภัยให้เป็นไปตามมาตรฐานที่เข้มงวดของกลุ่มธนาคารพาณิชย์
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="fas fa-industry"></i> 18.2 พันธมิตรเทคโนโลยี : GIGABYTE & System Integrators</h2>
+                <div class="glass-card center">
+                    <img src="GIGABYTE.png" class="partner-img-frame" alt="GIGABYTE Logo"
+                        onerror="this.style.display='none'">
+                    <div class="step-item"
+                        style="border-left: none; border-top: 6px solid var(--primary); text-align: center; max-width: 1000px; margin: 0 auto; background: #f8fafc; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
+                        <h3 style="border: none; color: var(--primary); margin-bottom: 15px;">
+                            พันธมิตรด้านฮาร์ดแวร์และการวางระบบระดับโลก</h3>
+                        <p style="font-size: 24px; text-align: center; margin: 0; line-height: 1.6;"><b>GIGABYTE</b> และ
+                            Juniper Networks ร่วมเป็นพันธมิตรเชิงกลยุทธ์ในการส่งมอบเซิร์ฟเวอร์ประสิทธิภาพสูง เพื่อสร้าง
+                            Enterprise Public Cloud ร่วมกับเครือข่ายกลุ่ม <b>System Integrators ( SI )</b> ในไทย
+                            ที่นำโซลูชันของ NIPA ไปติดตั้งและวางระบบต่อให้กับองค์กร</p>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="fas fa-landmark"></i> 19.1 ผู้ใช้งานภาครัฐ : สำนักงานนวัตกรรมแห่งชาติ</h2>
+                <div class="glass-card center">
+                    <img src="nia.png" class="partner-img-frame" alt="NIA Logo" onerror="this.style.display='none'">
+                    <div class="step-item"
+                        style="border-left: none; border-top: 6px solid var(--secondary); text-align: center; max-width: 1000px; margin: 0 auto; background: #f8fafc; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
+                        <h3 style="border: none; color: var(--secondary); margin-bottom: 15px;">สำนักงานนวัตกรรมแห่งชาติ
+                            ( NIA )</h3>
+                        <p style="font-size: 24px; text-align: center; margin: 0; line-height: 1.6;">
+                            ร่วมสนับสนุนและเป็นฐานลูกค้าหลักในการนำโซลูชันคลาวด์ไทยของ NIPA ไปพัฒนาระบบนิเวศน์ (
+                            Ecosystem ) ด้านนวัตกรรมของประเทศ ช่วยให้โครงการรัฐต่างๆ
+                            สามารถดำเนินงานได้อย่างมั่นคงปลอดภัยภายใต้โครงสร้าง G-Cloud</p>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="fas fa-newspaper"></i> 19.2 ผู้ใช้งานสื่อออนไลน์ : IDC Premier</h2>
+                <div class="glass-card center">
+                    <img src="IDC.png" class="partner-img-frame" alt="IDC Premier Logo"
+                        onerror="this.style.display='none'">
+                    <div class="step-item"
+                        style="border-left: none; border-top: 6px solid var(--secondary); text-align: center; max-width: 1000px; margin: 0 auto; background: #f8fafc; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
+                        <h3 style="border: none; color: var(--secondary); margin-bottom: 15px;">IDC Premier (
+                            ผู้ผลิตสื่อ techxcite.com )</h3>
+                        <p style="font-size: 24px; text-align: center; margin: 0; line-height: 1.6;">
+                            บริษัทจัดจำหน่ายหนังสือและสื่อออนไลน์ชั้นนำ ตัดสินใจย้ายระบบ ( Migrate ) มาสู่ NIPA Cloud
+                            เพื่อรองรับแผน <b>Digital Transformation</b> ทำให้เว็บไซต์มีประสิทธิภาพสูงขึ้น
+                            และรับมือกับปริมาณทราฟฟิกผู้อ่านจำนวนมากได้อย่างเสถียร</p>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="fas fa-coins"></i> 20.1 ผู้ใช้งานอุตสาหกรรมขนาดใหญ่ : กลุ่ม Fintech</h2>
+                <div class="glass-card center">
+                    <img src="bitkub.png" class="partner-img-frame" alt="Bitkub Logo"
+                        onerror="this.style.display='none'">
+                    <div class="step-item"
+                        style="border-left: none; border-top: 6px solid var(--accent); text-align: center; max-width: 1000px; margin: 0 auto; background: #f8fafc; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
+                        <h3 style="border: none; color: var(--accent); margin-bottom: 15px;">Bitkub (
+                            กระดานเทรดสินทรัพย์ดิจิทัลอันดับ 1 )</h3>
+                        <p style="font-size: 24px; text-align: center; margin: 0; line-height: 1.6;">เลือกใช้ NIPA Cloud
+                            ในการบริหารจัดการระบบประมวลผลข้อมูล เนื่องจากมีอัตรา <b>Low Latency</b> ระดับมิลลิวินาที
+                            ซึ่งมีความสำคัญสูงสุดต่อการเทรดแบบ Real-time พร้อมมาตรฐานการรักษาความลับทางการเงินตาม ISO
+                            27001 อย่างเข้มงวด</p>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="fas fa-shopping-cart"></i> 20.2 ผู้ใช้งานอุตสาหกรรมขนาดใหญ่ : กลุ่มค้าปลีก ( Retail )</h2>
+                <div class="glass-card center">
+                    <img src="cpall.png" class="partner-img-frame" alt="CP ALL Logo"
+                        onerror="this.style.display='none'">
+                    <div class="step-item"
+                        style="border-left: none; border-top: 6px solid var(--accent); text-align: center; max-width: 1000px; margin: 0 auto; background: #f8fafc; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
+                        <h3 style="border: none; color: var(--accent); margin-bottom: 15px;">CP ALL ( ซีพี ออลล์ -
+                            เครือเจริญโภคภัณฑ์ )</h3>
+                        <p style="font-size: 24px; text-align: center; margin: 0; line-height: 1.6;">
+                            ใช้งานระบบคลาวด์ไทยเพื่อรองรับแอปพลิเคชัน <b>7-Eleven Delivery</b>
+                            ที่มีทราฟฟิกขึ้นลงผันผวนสูง โดยอาศัยเทคโนโลยี <b>Auto Scaling</b> ขยายทรัพยากรแบบอัตโนมัติ
+                            เพื่อป้องกันเว็บไซต์ล่มในช่วงที่มีแคมเปญโปรโมชั่นใหญ่</p>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="fas fa-headset"></i> 21. การบริการหลังการขาย ( Customer Support )</h2>
+                <div class="glass-card">
+                    <p class="center" style="font-size: 30px; color: var(--primary); margin-bottom: 35px;"><b>"
+                            การสนับสนุนทางเทคนิคโดยวิศวกรคนไทย ไร้กำแพงภาษา ตลอด 24 ชั่วโมง "</b></p>
+
+                    <div class="grid-3" style="align-items: stretch;">
+
+                        <div class="step-item center fragment fade-up"
+                            style="background: #f0fdf4; border: 1px solid #bbf7d0; border-left: 8px solid #10b981; padding: 30px 20px; margin: 0;">
+                            <div
+                                style="background: #dcfce7; width: 90px; height: 90px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px auto;">
+                                <i class="fas fa-bolt" style="font-size: 45px; color: #059669;"></i>
+                            </div>
+                            <h3 class="center" style="color: #065f46; border: none; padding: 0; font-size: 24px;">SLA
+                                Guarantee 99.99%</h3>
+                            <p class="center" style="font-size: 20px; color: #064e3b; margin: 0; line-height: 1.6;">
+                                การันตีความพร้อมใช้งานของเซิร์ฟเวอร์<br>มั่นใจได้ว่าธุรกิจจะไม่สะดุด<br>และเกิด Downtime
+                                น้อยที่สุด</p>
+                        </div>
+
+                        <div class="step-item center fragment fade-up"
+                            style="background: #eff6ff; border: 1px solid #bfdbfe; border-left: 8px solid #3b82f6; padding: 30px 20px; margin: 0;">
+                            <div
+                                style="background: #dbeafe; width: 90px; height: 90px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px auto;">
+                                <i class="fas fa-envelope-open-text" style="font-size: 40px; color: #1d4ed8;"></i>
+                            </div>
+                            <h3 class="center" style="color: #1e40af; border: none; padding: 0; font-size: 24px;">Ticket
+                                & Hotline</h3>
+                            <p class="center" style="font-size: 20px; color: #1e3a8a; margin: 0; line-height: 1.6;">
+                                รับเรื่องแจ้งปัญหาฉุกเฉินผ่าน<br>Ticket System บน Dashboard<br>หรือ <span
+                                    style="white-space: nowrap;">โทรแจ้งสายด่วน</span> <b
+                                    style="white-space: nowrap;">+66 86 328 3030</b></p>
+                        </div>
+
+                        <div class="step-item center fragment fade-up"
+                            style="background: #f5f3ff; border: 1px solid #ddd6fe; border-left: 8px solid #8b5cf6; padding: 30px 20px; margin: 0;">
+                            <div
+                                style="background: #ede9fe; width: 90px; height: 90px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px auto;">
+                                <i class="fas fa-comments" style="font-size: 45px; color: #6d28d9;"></i>
+                            </div>
+                            <h3 class="center" style="color: #4c1d95; border: none; padding: 0; font-size: 24px;">Cloud
+                                Architect Team</h3>
+                            <p class="center" style="font-size: 20px; color: #312e81; margin: 0; line-height: 1.6;">
+                                บริการสุดพิเศษ ให้คำปรึกษา<br>และช่วยออกแบบสถาปัตยกรรม<br>ระบบคลาวด์เฉพาะสำหรับองค์กรฟรี
+                            </p>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="fas fa-flag-checkered"></i> 22. บทสรุปผลการศึกษา ( Conclusion : 1/2 )</h2>
+                <div class="glass-card">
+                    <p style="margin-bottom: 25px; font-size: 26px;">จากการศึกษาวิเคราะห์ระบบ NIPA Cloud Space
+                        สามารถประเมินความสำเร็จของบริการในมิติต่างๆ ได้ดังนี้ :</p>
+
+                    <div class="step-item fragment fade-up"
+                        style="background: #f0fdf4; border-left-color: #10b981; padding: 30px;">
+                        <div
+                            style="display: flex; align-items: center; margin-bottom: 25px; border-bottom: 2px solid #d1fae5; padding-bottom: 15px;">
+                            <i class="fas fa-chart-line"
+                                style="font-size: 2.2em; color: #10b981; margin-right: 20px;"></i>
+                            <h3 style="color: #065f46; margin: 0; border: none; padding: 0; font-size: 26px;">
+                                มิติด้านเศรษฐศาสตร์ และ การควบคุมต้นทุน ( Cost & Economy )</h3>
+                        </div>
+
+                        <div style="display: flex; align-items: flex-start; margin-bottom: 15px;">
+                            <i class="fas fa-check"
+                                style="color: #10b981; margin-top: 6px; margin-right: 15px; font-size: 1.2em;"></i>
+                            <p style="margin: 0; font-size: 24px; color: #064e3b; display: block;">การประกาศ <b>"
+                                    ไม่คิดค่าธรรมเนียม Bandwidth "</b> สำหรับการโอนย้ายข้อมูลภายในประเทศ
+                                ถือเป็นกลยุทธ์สำคัญที่ทำให้องค์กรไทยประหยัดงบประมาณด้านไอที ( IT Budget ) ได้อย่างมหาศาล
+                            </p>
+                        </div>
+
+                        <div style="display: flex; align-items: flex-start;">
+                            <i class="fas fa-check"
+                                style="color: #10b981; margin-top: 6px; margin-right: 15px; font-size: 1.2em;"></i>
+                            <p style="margin: 0; font-size: 24px; color: #064e3b; display: block;">
+                                รูปแบบการชำระเงินตามจริง ( Pay-as-you-go ) ทำให้เกิดความยืดหยุ่นสูง โดยเฉพาะกลุ่ม
+                                Startup และ SME ที่ไม่ต้องแบกรับภาระค่าใช้จ่ายล่วงหน้าเป็นก้อนใหญ่</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="fas fa-flag-checkered"></i> 23. บทสรุปผลการศึกษา ( Conclusion : 2/2 )</h2>
+                <div class="glass-card">
+                    <div class="step-container">
+
+                        <div class="step-item fragment fade-up"
+                            style="background: #eef2ff; border-left-color: var(--primary); padding: 25px 30px;">
+                            <div
+                                style="display: flex; align-items: center; margin-bottom: 20px; border-bottom: 2px solid #e0e7ff; padding-bottom: 15px;">
+                                <i class="fas fa-shield-alt"
+                                    style="font-size: 2em; color: var(--primary); margin-right: 20px;"></i>
+                                <h3
+                                    style="color: var(--primary); margin: 0; border: none; padding: 0; font-size: 26px;">
+                                    มิติด้านความมั่นคงทางไซเบอร์ ( Security & Compliance )</h3>
+                            </div>
+
+                            <div style="display: flex; align-items: flex-start;">
+                                <i class="fas fa-check"
+                                    style="color: var(--primary); margin-top: 6px; margin-right: 15px; font-size: 1.2em;"></i>
+                                <p style="margin: 0; font-size: 24px; color: #1e3a8a; display: block;">ด้วยปรัชญา
+                                    <b>อธิปไตยทางข้อมูล ( Data Sovereignty )</b> ข้อมูลทั้งหมดจึงถูกบรรจุอยู่ใน Data
+                                    Center ที่เป็นเกาะป้องกัน ( Isolated ) ภายในไทย 100% ตอบรับเงื่อนไข พ.ร.บ.
+                                    คุ้มครองข้อมูลส่วนบุคคล ( PDPA ) อย่างสมบูรณ์
+                                    ทำให้ผ่านการอนุมัติจากฝั่งธนาคารและภาครัฐ</p>
+                            </div>
+                        </div>
+
+                        <div class="step-item fragment fade-up"
+                            style="background: #fffbeb; border-left-color: #f59e0b; padding: 25px 30px;">
+                            <div
+                                style="display: flex; align-items: center; margin-bottom: 20px; border-bottom: 2px solid #fef3c7; padding-bottom: 15px;">
+                                <i class="fas fa-trophy"
+                                    style="font-size: 2em; color: #f59e0b; margin-right: 20px;"></i>
+                                <h3 style="color: #92400e; margin: 0; border: none; padding: 0; font-size: 26px;">
+                                    บทสรุปภาพรวม ( Final Verdict )</h3>
+                            </div>
+
+                            <div style="display: flex; align-items: flex-start;">
+                                <i class="fas fa-star"
+                                    style="color: #f59e0b; margin-top: 6px; margin-right: 15px; font-size: 1.2em;"></i>
+                                <p style="margin: 0; font-size: 24px; color: #78350f; display: block;">NIPA Cloud
+                                    ไม่ได้เป็นเพียงผู้ให้บริการคลาวด์ท้องถิ่น ( Local Cloud ) เท่านั้น แต่เปรียบเสมือน
+                                    <b>" โครงสร้างพื้นฐานดิจิทัลแห่งชาติ "</b> ที่ได้มาตรฐานสากล
+                                    ซึ่งเข้ามาช่วยอุดช่องโหว่ด้านเทคโนโลยีให้องค์กรไทย
+                                    และขับเคลื่อนเศรษฐกิจดิจิทัลให้มีขีดความสามารถทัดเทียมระดับโลก</p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <section data-transition="zoom">
+                <div class="glass-card glass-card-top center" style="padding: 100px 40px; margin-top: 50px;">
+                    <h1 style="font-size: 4.5em; color: var(--primary); margin: 0;">จบการนำเสนอ</h1>
+                    <div style="margin-top: 60px;">
+                        <img src="Logofull.png" style="height: 80px;" alt="NIPA Logo Full"
+                            onerror="this.style.display='none'">
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.3.1/reveal.min.js"></script>
+    <script>
+        Reveal.initialize({
+            width: 1366,
+            height: 768,
+            margin: 0.04,
+            minScale: 0.2,
+            maxScale: 2.0,
+            controls: false,   // <--- ปิดลูกศร Default ของ Reveal.js (เอาออกตามที่คุณต้องการ)
+            progress: true,
+            center: true,
+            hash: true,
+            slideNumber: 'c/t', // แสดงเลขหน้าแบบ Current / Total
+            transition: 'slide',
+            disableLayout: false,
+            keyboard: true
+        });
+
+        // Event เมื่อเปลี่ยนหน้าสไลด์
+        Reveal.on('slidechanged', event => {
+            const isFirstSlide = event.indexh === 0;
+            const isLastSlide = event.indexh === Reveal.getTotalSlides() - 1;
+
+            // 1. ควบคุม Corner Logo
+            const cornerLogo = document.getElementById('corner-logo');
+            if (cornerLogo) {
+                cornerLogo.style.opacity = (isFirstSlide || isLastSlide) ? '0' : '1';
+                cornerLogo.style.visibility = (isFirstSlide || isLastSlide) ? 'hidden' : 'visible';
+            }
+
+            // 2. ควบคุมปุ่ม Navigation ซ้าย-ขวา
+            const btnPrev = document.getElementById('nav-prev');
+            const btnNext = document.getElementById('nav-next');
+            const btnHome = document.getElementById('nav-home');
+
+            // --- ระบบเอฟเฟกต์ "วิ๊บ" (Visual Feedback) ---
+            if (event.previousSlide) {
+                // หาว่าหน้าก่อนหน้านี้คือหน้าอะไร เพื่อเทียบทิศทาง
+                const prevIndex = Reveal.getIndices(event.previousSlide).h;
+                const currIndex = event.indexh;
+
+                if (currIndex > prevIndex && btnNext) {
+                    // ถ้ากำลังไปหน้าถัดไป ให้ปุ่ม "ขวา" วิ๊บ
+                    btnNext.classList.add('nav-active');
+                    setTimeout(() => btnNext.classList.remove('nav-active'), 250); // วิ๊บ 0.25 วินาที
+                } else if (currIndex < prevIndex && btnPrev) {
+                    // ถ้ากำลังย้อนกลับ ให้ปุ่ม "ซ้าย" วิ๊บ
+                    btnPrev.classList.add('nav-active');
+                    setTimeout(() => btnPrev.classList.remove('nav-active'), 250);
+                }
+            }
+
+            // ซ่อนปุ่มเมื่ออยู่หน้าแรก หรือ หน้าสุดท้าย
+            if (btnPrev) {
+                btnPrev.style.visibility = isFirstSlide ? 'hidden' : 'visible';
+                // ถ้าไม่ซ่อน ให้กลับไปจาง 15% (ยกเว้นตอนกำลังวิ๊บ)
+                if (!isFirstSlide) btnPrev.style.opacity = '0.15';
+            }
+            if (btnNext) {
+                btnNext.style.visibility = isLastSlide ? 'hidden' : 'visible';
+                if (!isLastSlide) btnNext.style.opacity = '0.15';
+            }
+            if (btnHome) btnHome.style.opacity = '0.15';
+        });
+    </script>
+</body>
+
+</html>

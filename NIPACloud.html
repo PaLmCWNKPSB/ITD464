@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>รายงานการศึกษาผู้ให้บริการ Cloud Service : NIPA Cloud</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* ----------------------------------------------------- */
+        /* ดึงฟอนต์ TH Sarabun PSK จากไฟล์ที่อยู่ในโฟลเดอร์เดียวกัน      */
+        /* ----------------------------------------------------- */
+        @font-face {
+            font-family: 'TH Sarabun PSK';
+            src: url('THSARABUN.TTF') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+        }
+        @font-face {
+            font-family: 'TH Sarabun PSK';
+            src: url('THSARABUN BOLD.TTF') format('truetype');
+            font-weight: bold;
+            font-style: normal;
+        }
+
+        /* ----------------------------------------------------- */
+        /* การตั้งค่าพื้นฐาน (มาตรฐานงานสารบรรณ)                    */
+        /* ----------------------------------------------------- */
+        body {
+            font-family: 'TH Sarabun PSK', sans-serif;
+            background-color: #cbd5e1; /* สีพื้นหลังเพื่อให้อ่านในจอสบายตา */
+            color: #000000;
+            margin: 0;
+            padding: 20px 0;
+            counter-reset: page-num; 
+            -webkit-print-color-adjust: exact;
+        }
+
+        /* ----------------------------------------------------- */
+        /* จำลองหน้ากระดาษ A4                                      */
+        /* ----------------------------------------------------- */
+        .page {
+            width: 21cm;
+            height: 29.7cm; /* ล็อคความสูงหน้า A4 ป้องกันเนื้อหาไหลล้น */
+            background: white;
+            margin: 0 auto 20px auto;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            position: relative;
+            box-sizing: border-box;
+            overflow: hidden;
+            
+            /* ขอบกระดาษ: ซ้าย 3cm, ขวา 2cm, บน 2.5cm, ล่าง 2cm */
+            padding-top: 2.5cm;
+            padding-right: 2cm;
+            padding-bottom: 2cm;
+            padding-left: 3cm;
+        }
+
+        /* ----------------------------------------------------- */
+        /* รูปแบบตัวอักษรและย่อหน้า (Typography)                  */
+        /* ----------------------------------------------------- */
+        h1, h2 { font-size: 18pt; font-weight: bold; margin: 0 0 10pt 0; line-height: 1.2; }
+        h1 { text-align: center; } 
+        
+        h3 { font-size: 16pt; font-weight: bold; margin: 10pt 0 5pt 0; line-height: 1.2; }
+        
+        /* เนื้อหาทั่วไป */
+        p, td, th, li { 
+            font-size: 16pt; 
+            margin: 0 0 8pt 0; 
+            line-height: 1.15; /* ระยะบรรทัด Single */
+            text-align: justify; /* กั้นหน้ากั้นหลังตรงกัน */
+        }
+        
+        /* ระยะย่อหน้าบรรทัดแรก 2.5 ซม. */
+        .indent { text-indent: 2.5cm; }
+        
+        ul, ol { margin: 5pt 0 10pt 0; padding-left: 3.5cm; }
+        li { margin-bottom: 3pt; text-align: left; }
+
+        /* ----------------------------------------------------- */
+        /* เลขหน้ากระดาษเนื้อหา (Page Numbers)                    */
+        /* ----------------------------------------------------- */
+        .content-page {
+            counter-increment: page-num;
+        }
+        .page-number {
+            position: absolute;
+            top: 1.5cm; 
+            right: 2cm; 
+            font-size: 16pt;
+        }
+        .content-page .page-number::before {
+            content: counter(page-num);
+        }
+
+        /* ----------------------------------------------------- */
+        /* หน้าปก (Cover Page Elements)                          */
+        /* ----------------------------------------------------- */
+        .cover-wrapper {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 100%;
+        }
+        .cover-logo { height: 120px; object-fit: contain; margin: 1cm auto 1.5cm auto; display: block; }
+        .cover-title { font-size: 18pt; font-weight: bold; text-align: center; margin-bottom: 0.5cm; line-height: 1.3;}
+        
+        /* ส่วนจัดทำโดย กึ่งกลางหน้ากระดาษ */
+        .author-section { 
+            width: 100%; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; /* เปลี่ยนเป็นกึ่งกลาง */
+            margin-top: 2cm; 
+            margin-bottom: auto; 
+            box-sizing: border-box;
+        }
+        .author-title { 
+            font-size: 18pt; 
+            font-weight: bold; 
+            margin-bottom: 15px; 
+            width: 100%; 
+            text-align: center; /* หัวข้ออยู่ตรงกลาง */
+        }
+        .author-table { 
+            border-collapse: collapse; 
+            border: none; 
+            margin: 0 auto; /* ตารางอยู่ตรงกลาง */
+        }
+        .author-table td { 
+            padding: 4px 15px; 
+            font-size: 16pt; 
+            border: none; 
+            white-space: nowrap; 
+            text-align: left; /* รายชื่อจัดชิดซ้ายภายในตารางเพื่อให้แนวชื่อตรงกัน */
+        }
+
+        /* ข้อความด้านล่างสุด กึ่งกลางเป๊ะ */
+        .cover-footer { margin-bottom: 1cm; width: 100%; }
+        .cover-footer p { text-align: center; margin: 0 0 5pt 0; font-size: 16pt; font-weight: bold; line-height: 1.3; }
+
+        /* ----------------------------------------------------- */
+        /* สารบัญ (Table of Contents)                            */
+        /* ----------------------------------------------------- */
+        .toc-table { width: 100%; border-collapse: collapse; margin-top: 20px; border: none; }
+        .toc-table th, .toc-table td { padding: 6px 0; border: none; font-size: 16pt; }
+        .toc-table th { font-weight: bold; text-align: center; }
+        .toc-table th:first-child, .toc-table td:first-child { text-align: left; }
+        .toc-table th:last-child, .toc-table td:last-child { text-align: right; width: 50px; }
+
+        /* ----------------------------------------------------- */
+        /* รูปภาพและตาราง (Images & Data Tables)                 */
+        /* ----------------------------------------------------- */
+        /* ปรับระยะห่างรูปให้สวยงาม บน-ล่าง */
+        .img-center { max-width: 90%; max-height: 220px; margin: 20pt auto 10pt auto; display: block; object-fit: contain; }
+        .img-caption { text-align: center; font-size: 16pt; margin-top: 0; margin-bottom: 20pt; font-weight: bold;}
+        
+        .img-row { display: flex; justify-content: center; gap: 20px; margin: 20pt 0 10pt 0; }
+        .img-row img { max-height: 150px; object-fit: contain; border: 1px solid #ccc; padding: 2px;}
+        
+        .iso-row { display: flex; justify-content: center; gap: 20px; margin: 20pt 0 10pt 0; }
+        .iso-row img { height: 80px; object-fit: contain; }
+
+        table.data-table { width: 100%; border-collapse: collapse; margin: 15pt 0; font-size: 16pt; }
+        table.data-table th, table.data-table td { border: 1px solid #000; padding: 6px 10px; vertical-align: top; text-align: left; }
+        table.data-table th { font-weight: bold; text-align: center; background-color: #f5f5f5;}
+
+        /* ----------------------------------------------------- */
+        /* ปุ่ม Print PDF                                        */
+        /* ----------------------------------------------------- */
+        .print-btn {
+            position: fixed; bottom: 30px; right: 30px; background-color: #004494; color: white;
+            border: none; padding: 15px 25px; border-radius: 50px; font-size: 16pt; font-family: 'TH Sarabun PSK', sans-serif;
+            font-weight: bold; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.2); z-index: 1000;
+        }
+
+        /* สำหรับการสั่งพิมพ์ */
+        @media print {
+            @page { size: A4; margin: 0; }
+            body { background: white; margin: 0; padding: 0; }
+            .print-btn { display: none !important; }
+            .page { 
+                margin: 0; box-shadow: none; border: none; 
+                width: 21cm; height: 29.7cm; 
+                padding: 2.5cm 2cm 2cm 3cm;
+                page-break-after: always; 
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <button class="print-btn" onclick="window.print()"><i class="fas fa-print"></i> บันทึกเป็น PDF / พิมพ์</button>
+
+    <div class="page">
+        <div class="cover-wrapper">
+            <div style="width: 100%;">
+                <img src="BSU.png" class="cover-logo" alt="BSU Logo" onerror="this.src='https://placehold.co/120x120?text=BSU+Logo'">
+                <div class="cover-title">รายงานการศึกษาผู้ให้บริการ Cloud Service</div>
+                <div class="cover-title">กรณีศึกษาเชิงลึก : บริษัท นิภา เทคโนโลยี จำกัด (NIPA Cloud)</div>
+            </div>
+
+            <div class="author-section">
+                <div class="author-title">ผู้จัดทำ</div>
+                <table class="author-table">
+                    <tr>
+                        <td>1. นายชวนากร พวงสมบัติ</td>
+                        <td>รหัสนักศึกษา : 68020180041</td>
+                    </tr>
+                    <tr>
+                        <td>2. น.ส.ชมพูนุช พฤกษาพรรณ</td>
+                        <td>รหัสนักศึกษา : 68020180043</td>
+                    </tr>
+                    <tr>
+                        <td>3. นายธีรภัทร คำชัย</td>
+                        <td>รหัสนักศึกษา : 68020180029</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="cover-footer">
+                <p>รายวิชา ITD464 เทคโนโลยีคลาวด์</p>
+                <p>ภาคเรียนที่ 3/2568 (Summer)</p>
+                <p>คณะวิทยาศาสตร์และเทคโนโลยี สาขาเทคโนโลยีสารสนเทศและนวัตกรรมดิจิทัล</p>
+                <p>มหาวิทยาลัยกรุงเทพสุวรรณภูมิ</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="page">
+        <h1>คำนำ</h1>
+        <p class="indent">รายงานฉบับนี้จัดทำขึ้นเพื่อเป็นส่วนหนึ่งของการศึกษารายวิชา ITD464 เทคโนโลยีคลาวด์ ภาคเรียนที่ 3/2568 โดยมีวัตถุประสงค์เพื่อศึกษาและวิเคราะห์เจาะลึกเกี่ยวกับผู้ให้บริการระบบคลาวด์ภายในประเทศไทย กรณีศึกษา บริษัท นิภา เทคโนโลยี จำกัด (NIPA Cloud) ซึ่งเป็นผู้ให้บริการคลาวด์สัญชาติไทยเต็มรูปแบบ</p>
+        <p class="indent">ภายในรายงานประกอบด้วยเนื้อหาครอบคลุมตั้งแต่ข้อมูลเบื้องต้น โครงสร้างพื้นฐานทางเทคโนโลยี ประวัติความเป็นมาและวิสัยทัศน์ของผู้บริหาร มาตรฐานสากลด้านการรักษาความปลอดภัยข้อมูล การเปรียบเทียบข้อดีและข้อเสียกับผู้ให้บริการรายอื่นในตลาด ตลอดจนขั้นตอนการลงทะเบียนใช้งานจริง การสร้างเครื่องเซิร์ฟเวอร์ และการวิเคราะห์กลุ่มลูกค้าองค์กรระดับประเทศที่ใช้บริการ</p>
+        <p class="indent">ผู้จัดทำหวังเป็นอย่างยิ่งว่ารายงานฉบับนี้จะเป็นประโยชน์ต่อการศึกษาเทคโนโลยีคลาวด์ และเป็นข้อมูลประกอบการพิจารณาสำหรับผู้ที่สนใจในการเลือกใช้บริการคลาวด์ภายในประเทศ หากมีข้อผิดพลาดประการใด ผู้จัดทำขอน้อมรับและขออภัยมา ณ ที่นี้</p>
+        
+        <div style="display: flex; flex-direction: column; align-items: flex-end; margin-top: 3cm; padding-right: 0cm;">
+            <p style="text-align: center; margin: 0;">ผู้จัดทำ</p>
+        </div>
+    </div>
+
+    <div class="page">
+        <h1>สารบัญ</h1>
+        <table class="toc-table">
+            <tr>
+                <th>เรื่อง</th>
+                <th style="text-align: right;">หน้า</th>
+            </tr>
+            <tr><td>คำนำ</td><td>ก</td></tr>
+            <tr><td>สารบัญ</td><td>ข</td></tr>
+            <tr><td>1. ข้อมูลเบื้องต้นเกี่ยวกับ NIPA Cloud</td><td>1</td></tr>
+            <tr><td>2. ผู้ก่อตั้งและวิสัยทัศน์ (Leadership & Vision)</td><td>2</td></tr>
+            <tr><td>3. ประวัติการก่อตั้งและการเปลี่ยนผ่าน</td><td>2</td></tr>
+            <tr><td>4. มาตรฐานสากลและความมั่นคง (Global Standards)</td><td>3</td></tr>
+            <tr><td>5. วิเคราะห์จุดเด่นและจุดด้อย (Pros & Cons)</td><td>4</td></tr>
+            <tr><td>6. เปรียบเทียบผู้ให้บริการคลาวด์ในประเทศไทย</td><td>5</td></tr>
+            <tr><td>7. แพ็กเกจการประมวลผลและสิทธิพิเศษ (NCA Instance & Free Trial)</td><td>5</td></tr>
+            <tr><td>8. ขั้นตอนการลงทะเบียนและการยืนยันตัวตน (Registration)</td><td>6</td></tr>
+            <tr><td>9. ขั้นตอนทางเทคนิค (Technical Setup & Deployment)</td><td>7</td></tr>
+            <tr><td>10. ความร่วมมือและฐานลูกค้าผู้ใช้งานจริง (Partnerships & Customers)</td><td>7</td></tr>
+            <tr><td>11. การบริการหลังการขาย (Customer Support)</td><td>8</td></tr>
+            <tr><td>12. บทสรุปการศึกษา (Conclusion)</td><td>8</td></tr>
+        </table>
+    </div>
+
+    <div class="page content-page">
+        <div class="page-number"></div> 
+        
+        <h2>1. ข้อมูลเบื้องต้นเกี่ยวกับ NIPA Cloud</h2>
+        <p class="indent">NIPA Cloud (นิภา คลาวด์) เป็นผู้ให้บริการ Public Cloud สัญชาติไทย 100% ที่พัฒนาเทคโนโลยีขึ้นมาด้วยวิศวกรชาวไทย เพื่อให้บริการโครงสร้างพื้นฐานระดับองค์กร (Enterprise Cloud Infrastructure) ที่มีประสิทธิภาพเทียบเท่าแบรนด์ระดับโลก โดยมีจุดมุ่งหมายสูงสุดคือการสร้าง Sovereign Cloud เพื่อปกป้องความมั่นคงทางดิจิทัลของประเทศไทย ลดการพึ่งพาเทคโนโลยีจากต่างชาติ และรักษาอธิปไตยทางข้อมูล (Data Sovereignty) อย่างสมบูรณ์</p>
+        
+        <h3>โครงสร้างพื้นฐานทางเทคโนโลยี (Infrastructure)</h3>
+        <p class="indent">ในด้านโครงสร้างการประมวลผล NIPA Cloud ใช้เทคโนโลยี Software-Defined Everything โดยมีแกนหลักจากชุมชนโอเพนซอร์สระดับโลกอย่าง OpenStack และใช้ระบบจัดเก็บข้อมูลแบบกระจาย (Ceph Storage) ที่สามารถทำสำเนา (Replicas) เพื่อป้องกันข้อมูลสูญหาย ในส่วนของเครือข่าย ศูนย์ข้อมูล (Data Center) ทั้งหมดตั้งอยู่ในประเทศไทย ส่งผลให้อัตราความหน่วง (Low Latency) ต่ำกว่า 10 มิลลิวินาที ซึ่งตอบสนองแอปพลิเคชันที่ต้องการความเรียลไทม์ได้เป็นอย่างดี</p>
+
+        <img src="graphic.png" class="img-center" alt="โครงสร้างพื้นฐานของ NIPA Cloud" onerror="this.style.display='none'">
+        <p class="img-caption">ภาพที่ 1 : ภาพจำลองโครงสร้างพื้นฐานและการรับส่งข้อมูลของเซิร์ฟเวอร์</p>
+    </div>
+
+    <div class="page content-page">
+        <div class="page-number"></div>
+        
+        <h2>2. ผู้ก่อตั้งและวิสัยทัศน์ (Leadership & Vision)</h2>
+        <p class="indent">NIPA Cloud ก่อตั้งและบริหารงานโดย ดร.อภิศักดิ์ จุลยา (Dr. Abhisak Chulya) ซึ่งดำรงตำแหน่ง CEO & Founder ท่านมีพื้นฐานการศึกษาด้านวิศวกรรมโยธาตั้งแต่ระดับปริญญาตรีจนถึงปริญญาเอก และมีประสบการณ์การทำงานเป็นนักวิจัยก่อนที่จะเปลี่ยนสายงานมาสู่ด้านเทคโนโลยีสารสนเทศ จากความมุ่งมั่นในการบุกเบิกวงการอินเทอร์เน็ตและคลาวด์ในประเทศไทย ดร.อภิศักดิ์ จึงได้รับการยกย่องให้เป็นบุคคลตัวอย่างในภาคธุรกิจเทคโนโลยีสารสนเทศ</p>
+        
+        <h3>วิสัยทัศน์ที่มุ่งเน้นนวัตกรรม</h3>
+        <ul>
+            <li><b>สร้างนวัตกรรมคลาวด์สัญชาติไทย:</b> มุ่งมั่นพัฒนา NIPA Cloud ให้เป็น Public Cloud ที่มีมาตรฐานสากล เพื่อเป็นรากฐานสำคัญของระบบนิเวศดิจิทัลไทย (Digital Ecosystem)</li>
+            <li><b>ลดต้นทุนธุรกิจ (Cost Optimization):</b> ต้องการให้องค์กรไทยเข้าถึงโครงสร้างพื้นฐานที่มีประสิทธิภาพสูงในราคาที่เหมาะสม</li>
+            <li><b>เทคโนโลยี Edge Computing & 5G:</b> มุ่งเน้นการพัฒนาโซลูชัน 5G และ Edge Cloud ร่วมกับพันธมิตรเพื่อรองรับเทคโนโลยียุคใหม่</li>
+        </ul>
+
+        <h2>3. ประวัติการก่อตั้งและการเปลี่ยนผ่าน</h2>
+        <p class="indent">เส้นทางการเติบโตของบริษัทมีการพัฒนาและเปลี่ยนผ่านตามยุคสมัยของเทคโนโลยี โดยมีช่วงเวลาที่สำคัญดังต่อไปนี้</p>
+        <ul>
+            <li><b>ค.ศ. 1996 :</b> ก่อตั้งบริษัทในชื่อ Nipa Technology ดำเนินธุรกิจในฐานะผู้ให้บริการอินเทอร์เน็ต (ISP) และระบบบริหารจัดการ Email รายใหญ่ของประเทศไทย</li>
+            <li><b>ค.ศ. 2012 :</b> เริ่มลงทุนในการวิจัยเชิงลึกเกี่ยวกับเทคโนโลยี OpenStack ร่วมกับทีมวิศวกรไทย</li>
+            <li><b>ค.ศ. 2017 :</b> ปรับเปลี่ยนทิศทางธุรกิจ (Pivot) สู่การเปิดตัว "NIPA Cloud" ในฐานะผู้ให้บริการ Public Cloud สัญชาติไทย 100% อย่างเต็มรูปแบบ</li>
+            <li><b>ปัจจุบัน :</b> พัฒนาศูนย์ข้อมูลให้ได้รับมาตรฐานระดับ Tier III พร้อมทั้งผ่านการตรวจสอบมาตรฐานความปลอดภัยระดับโลก ครอบคลุมฐานลูกค้าภาครัฐและเอกชนขนาดใหญ่</li>
+        </ul>
+    </div>
+
+    <div class="page content-page">
+        <div class="page-number"></div>
+
+        <h2>4. มาตรฐานสากลและความมั่นคง (Global Standards)</h2>
+        <p class="indent">NIPA Cloud ให้บริการภายใต้มาตรฐานการรับรองระดับโลกครบทุกมิติ เพื่อสร้างความเชื่อมั่นสูงสุดให้แก่ผู้ใช้บริการ โดยได้รับการรับรองมาตรฐานที่สำคัญได้แก่</p>
+        
+        <h3>4.1 มาตรฐาน ISO Series</h3>
+        <ul>
+            <li><b>ISO/IEC 27001 (Information Security):</b> มาตรฐานระบบการจัดการความปลอดภัยของข้อมูล (ISMS) ป้องกันการรั่วไหลและการบุกรุกทางไซเบอร์</li>
+            <li><b>ISO/IEC 20000-1 (IT Service Management):</b> มาตรฐานการบริหารจัดการบริการด้านไอที (ITSM) เน้นความต่อเนื่องและคุณภาพของการบริการ</li>
+            <li><b>ISO 9001 (Quality Management System):</b> มาตรฐานระบบบริหารงานคุณภาพ เพื่อควบคุมกระบวนการทำงานให้โปร่งใสและตรวจสอบได้</li>
+            <li><b>ISO/IEC 27701 (Privacy Information):</b> มาตรฐานการจัดการข้อมูลส่วนบุคคล (PIMS) คุ้มครองสิทธิและความเป็นส่วนตัวของผู้ใช้บริการ</li>
+        </ul>
+
+        <div class="iso-row">
+            <img src="ISO27001.png" alt="ISO 27001" onerror="this.style.display='none'">
+            <img src="ISO20000-1.png" alt="ISO 20000-1" onerror="this.style.display='none'">
+            <img src="ISO9001.png" alt="ISO 9001" onerror="this.style.display='none'">
+            <img src="ISO27701.png" alt="ISO 27701" onerror="this.style.display='none'">
+        </div>
+        <p class="img-caption">ภาพที่ 2 : ตราสัญลักษณ์รับรองมาตรฐาน ISO ต่างๆ ของ NIPA Cloud</p>
+        
+        <h3>4.2 มาตรฐานความปลอดภัยคลาวด์ (CSA STAR)</h3>
+        <p class="indent">การได้รับการรับรอง Cloud Security Alliance (CSA) STAR ถือเป็นการรับรองเฉพาะทางสำหรับผู้ให้บริการระบบคลาวด์โดยเฉพาะ ซึ่งเป็นการยืนยันความโปร่งใส (Transparency) และมาตรการรักษาความปลอดภัยที่ผ่านการตรวจสอบอย่างเข้มงวด ช่วยสร้างความเชื่อมั่นให้สถาบันการเงินและหน่วยงานที่มีข้อมูลระดับความลับสูง ว่าสถาปัตยกรรมของ NIPA Cloud มีความมั่นคงปลอดภัยเทียบเท่ากับผู้ให้บริการระดับโลก (Global Cloud)</p>
+
+        
+        <h3>4.3 มาตรฐาน PCI-DSS และ กฎหมาย PDPA</h3>
+        <p class="indent">นอกจากนี้บริษัทยังดำเนินการภายใต้มาตรฐาน <b>PCI-DSS Compliance</b> ซึ่งเป็นมาตรฐานความปลอดภัยระดับสูงสุดสำหรับองค์กรที่ต้องจัดเก็บ ประมวลผล หรือรับส่งข้อมูลบัตรเครดิตและธุรกรรมทางการเงิน มั่นใจได้ว่าทุก Transaction ปลอดภัยจากการจารกรรม และเนื่องจาก Data Center ตั้งอยู่ภายในประเทศไทยทั้งหมด ทำให้ข้อมูลส่วนบุคคลไม่ถูกส่งออกนอกราชอาณาจักร <b>(PDPA Ready 100%)</b> ตอบสนอง พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคลของไทยได้อย่างสมบูรณ์แบบ</p>
+
+    </div>
+
+    <div class="page content-page">
+        <div class="page-number"></div>
+        <h2>5. วิเคราะห์จุดเด่นและจุดด้อย (Pros & Cons)</h2>
+        <p class="indent">จากการวิเคราะห์บริการของ NIPA Cloud สามารถสรุปข้อได้เปรียบและข้อจำกัดได้ดังนี้</p>
+        
+        <h3>จุดเด่น (Strengths)</h3>
+        <ul>
+            <li><b>Low Latency:</b> การมี Node ในไทยทำให้ความเร็วในการตอบสนองดีเยี่ยม ไร้ความหน่วง</li>
+            <li><b>Free Bandwidth:</b> ฟรีค่าโอนย้ายข้อมูลภายในประเทศ (Data Transfer) ช่วยลดต้นทุนมหาศาลและไม่มีความเสี่ยงจากอัตราแลกเปลี่ยนค่าเงิน</li>
+            <li><b>Local Support:</b> ทีมวิศวกรไทยดูแลตลอด 24 ชั่วโมง ช่วยให้การสื่อสารเชิงเทคนิคทำได้รวดเร็วและไม่มีกำแพงภาษา</li>
+            <li><b>Data Sovereignty:</b> ตอบโจทย์หน่วยงานราชการด้วยการเก็บข้อมูลในไทย ถูกกฎหมาย 100%</li>
+        </ul>
+
+        <h3>จุดด้อย (Weaknesses)</h3>
+        <ul>
+            <li><b>Global Nodes:</b> มีข้อจำกัดเรื่องศูนย์ข้อมูลต่างประเทศ หากองค์กรมีฐานลูกค้าหลักอยู่ในยุโรปหรืออเมริกา อาจมี Latency ที่สูงกว่า Global Cloud</li>
+            <li><b>Marketplace Ecosystem:</b> บริการกลุ่ม Platform-as-a-Service (PaaS) หรือซอฟต์แวร์สำเร็จรูปแบบคลิกเดียวยังมีความหลากหลายน้อยกว่าแบรนด์สากล</li>
+        </ul>
+    </div>
+
+    <div class="page content-page">
+        <div class="page-number"></div>
+
+        <h2>6. เปรียบเทียบผู้ให้บริการคลาวด์ในประเทศไทย</h2>
+        <p class="indent">เมื่อทำการเปรียบเทียบ NIPA Cloud กับผู้ให้บริการคลาวด์ชั้นนำอื่นๆ ภายในประเทศ จะพบความแตกต่างของกลุ่มเป้าหมายและจุดเด่นของการให้บริการดังตารางที่ 1</p>
+
+        <table class="data-table">
+            <tr>
+                <th style="width: 20%;">ผู้ให้บริการ</th>
+                <th style="width: 40%;">จุดเด่นหลัก / จุดด้อย</th>
+                <th style="width: 20%;">โครงสร้างราคา</th>
+                <th style="width: 20%;">กลุ่มเป้าหมายหลัก</th>
+            </tr>
+            <tr>
+                <td><b>NIPA Cloud</b></td>
+                <td>
+                    <b>จุดเด่น:</b> ฟรี Bandwidth ในไทย, Sovereign Cloud 100%<br>
+                    <b>จุดด้อย:</b> ยังขาด Node ทั่วโลก
+                </td>
+                <td>Pay-as-you-go<br>(คิดตามจริงรายชั่วโมง)</td>
+                <td>Startup, SME, องค์กรที่เน้นอธิปไตยข้อมูล</td>
+            </tr>
+            <tr>
+                <td><b>True IDC</b></td>
+                <td>
+                    <b>จุดเด่น:</b> เชื่อมโยง Multi-Cloud ระดับโลก<br>
+                    <b>จุดด้อย:</b> ความยืดหยุ่นของแพ็กเกจย่อย
+                </td>
+                <td>ระดับ Enterprise<br>(ราคาสูงกว่า)</td>
+                <td>องค์กรขนาดใหญ่ระดับสากล, ธนาคารพาณิชย์</td>
+            </tr>
+            <tr>
+                <td><b>INET</b></td>
+                <td>
+                    <b>จุดเด่น:</b> โซลูชันภาครัฐครบวงจร (e-Tax)<br>
+                    <b>จุดด้อย:</b> ไม่เหมาะกับระบบงาน Auto-Scale
+                </td>
+                <td>แบบเหมาจ่ายตามสัญญา (Contract)</td>
+                <td>หน่วยงานราชการ, กระทรวง, รัฐวิสาหกิจ</td>
+            </tr>
+        </table>
+        <p class="img-caption">ตารางที่ 1 : เปรียบเทียบผู้ให้บริการคลาวด์ในประเทศไทย</p>
+
+        <h2>7. แพ็กเกจการประมวลผลและสิทธิพิเศษ (NCA Instance)</h2>
+        <p class="indent">NIPA Cloud ให้บริการเซิร์ฟเวอร์เสมือน (VM) ภายใต้ชื่อ <b>NCA Instance</b> โดยมีโครงสร้างสเปกและราคาแบบ Pay-as-you-go ที่ควบคุมงบประมาณได้ง่าย ตัวอย่างแพ็กเกจพื้นฐาน ได้แก่:</p>
+        <ul>
+            <li><b>NCA-XS (Entry Level):</b> สเปก 1 vCPU, 2 GB RAM, 30 GB SSD ราคาประมาณการ 350 บาท/เดือน เหมาะสำหรับโปรเจกต์นักศึกษาและเว็บทั่วไป</li>
+            <li><b>NCA-S (Best Value):</b> สเปก 2 vCPU, 4 GB RAM, 50 GB SSD ราคาประมาณการ 700 บาท/เดือน เป็นแพ็กเกจยอดนิยมสำหรับระบบหลังบ้านหรือแอปพลิเคชัน SME</li>
+            <li><b>NCA-M (Enterprise):</b> สเปก 4 vCPU, 8 GB RAM, 80 GB SSD ราคาประมาณการ 1,400 บาท/เดือน เหมาะสำหรับเซิร์ฟเวอร์หลักขององค์กร</li>
+        </ul>
+
+        <h3>สิทธิพิเศษ: ทดลองใช้งานฟรี 30 วัน</h3>
+        <p class="indent">บริษัทมีนโยบายให้องค์กรและนักพัฒนาได้สัมผัสประสบการณ์ใช้งานระบบคลาวด์โดยไม่มีข้อผูกมัด ผู้ใช้งานใหม่สามารถรับเครดิตทดลองสร้าง Cloud Server และ Object Storage ได้เต็มรูปแบบตลอด 30 วัน ช่วยให้ธุรกิจสามารถทดสอบประสิทธิภาพระบบ (POC) ได้จริงก่อนตัดสินใจย้ายข้อมูล</p>
+
+    </div>
+
+    <div class="page content-page">
+        <div class="page-number"></div>
+        <h2>8. ขั้นตอนการลงทะเบียนและการยืนยันตัวตน (Registration & KYC)</h2>
+        <p class="indent">ระบบของ NIPA Cloud ออกแบบขั้นตอนการลงทะเบียนเพื่อความปลอดภัยและป้องกันบัญชีสแปม โดยแบ่งการยืนยันตัวตนออกเป็น 4 ขั้นตอนหลักดังนี้</p>
+
+        <p><b>ขั้นตอนที่ 1 : การสร้างบัญชีและยืนยันอีเมล</b><br>
+        ผู้ใช้งานเข้าสู่ระบบผ่าน <code>identity.nipa.cloud</code> และระบุอีเมลเพื่อเปิดบัญชี จากนั้นระบบอัตโนมัติจะจัดส่งลิงก์ Activation ไปยังกล่องจดหมาย ผู้ใช้งานต้องคลิกปุ่ม "Activate Account" ภายในอีเมลเพื่อยืนยันตัวตนเบื้องต้น</p>
+
+        <div class="img-row">
+            <img src="email.PNG" alt="หน้าการกรอกอีเมล" onerror="this.style.display='none'">
+            <img src="mailnipa.png" alt="อีเมลยืนยันการเปิดบัญชี" onerror="this.style.display='none'">
+        </div>
+        <p class="img-caption">ภาพที่ 3 : หน้าจอการลงทะเบียนอีเมลและการรับรองผ่านกล่องจดหมาย</p>
+
+        
+        <p><b>ขั้นตอนที่ 2 : การยืนยันเบอร์โทรศัพท์ (2-Factor OTP)</b><br>
+        เพื่อความปลอดภัยขั้นสูงสุดตามหลัก KYC (Know Your Customer) ผู้ใช้งานจำเป็นต้องระบุหมายเลขโทรศัพท์มือถือที่ใช้งานจริง (+66) ระบบจะจัดส่งรหัสผ่านแบบใช้ครั้งเดียว (SMS OTP) เพื่อให้นำมากรอกภายในเวลาที่กำหนด ป้องกันการถูกสวมรอย</p>
+
+        <p><b>ขั้นตอนที่ 3 : การระบุข้อมูลส่วนบุคคล (Profile Info)</b><br>
+        ระบุชื่อ-นามสกุล ที่อยู่ และรหัสไปรษณีย์อย่างครบถ้วนตามความเป็นจริง ข้อมูลเหล่านี้จำเป็นอย่างยิ่งสำหรับการออกเอกสารใบเสร็จรับเงินและใบกำกับภาษี (Tax Invoice) ให้ถูกต้องตามกฎหมาย เมื่อเสร็จสิ้นกระบวนการ ผู้ใช้งานสามารถเริ่มตั้งค่าระบบได้ทันที</p>
+
+        <div class="img-row">
+            <img src="mobile.png" alt="หน้ายืนยัน OTP" onerror="this.style.display='none'">
+            <img src="profile.png" alt="หน้ากรอกประวัติส่วนตัว" onerror="this.style.display='none'">
+        </div>
+        <p class="img-caption">ภาพที่ 4 : หน้าจอการกรอกรหัส OTP และข้อมูลส่วนบุคคล</p>
+    </div>
+
+    <div class="page content-page">
+        <div class="page-number"></div>
+        <h2>9. ขั้นตอนทางเทคนิค (Technical Setup & Deployment)</h2>
+        <p class="indent">เมื่อลงทะเบียนเสร็จสิ้น ผู้ใช้งานสามารถดำเนินการจัดเตรียมสภาพแวดล้อมระบบคลาวด์ก่อนการโอนย้ายข้อมูลจริง โดยมีขั้นตอนที่สำคัญดังนี้</p>
+        
+        <h3>9.1 การสร้างเครื่องเซิร์ฟเวอร์ (Instance Setup)</h3>
+        <ul>
+            <li><b>เลือกสเปก (Flavor):</b> ระบุแพ็กเกจทรัพยากร vCPU, RAM และความจุ SSD</li>
+            <li><b>เลือกระบบปฏิบัติการ (OS):</b> เลือก OS Image เช่น Ubuntu, CentOS หรือ Windows Server</li>
+            <li><b>สร้างกุญแจ (Key Pair):</b> ดาวน์โหลดไฟล์กุญแจเข้ารหัส (.pem หรือ .ppk) เพื่อใช้ล็อกอินรีโมทผ่าน SSH แทนการพิมพ์รหัสผ่าน ป้องกันการเดารหัสแบบ Brute-force</li>
+            <li><b>ความปลอดภัย (Security Group):</b> ตั้งค่า Firewall ล่วงหน้า เพื่ออนุญาตพอร์ตสื่อสารที่จำเป็น เช่น Port 22 (SSH) และ Port 80/443 (HTTP/HTTPS)</li>
+        </ul>
+
+        <h3>9.2 การโอนย้ายข้อมูลด้วย SFTP (File Deployment)</h3>
+        <p class="indent">การส่งไฟล์ระดับโฟลเดอร์จะกระทำผ่านโปรโตคอล SFTP (Secure File Transfer Protocol) ภายใต้อุโมงค์ข้อมูลที่มีการเข้ารหัส โดยเริ่มจากการใช้ซอฟต์แวร์ FileZilla หรือ WinSCP ระบุ Public IP Address ของเซิร์ฟเวอร์ และแนบไฟล์ Private Key เข้าไปในระบบเพื่อยืนยันตัวตน จากนั้นสามารถเชื่อมต่อผ่าน Port 22 และลากวาง (Drag & Drop) โค้ดเว็บไซต์ไปไว้ใน Directory ปลายทางบนเครื่องเซิร์ฟเวอร์ได้โดยตรง</p>
+
+        <h2>10. ความร่วมมือและฐานลูกค้าผู้ใช้งานจริง (Partnerships)</h2>
+        <p class="indent">NIPA Cloud ได้รับความไว้วางใจจากองค์กรและพันธมิตรระดับประเทศในหลายภาคส่วนอุตสาหกรรม โดยมีตัวอย่างผู้ใช้งานจริงที่สำคัญ ได้แก่</p>
+
+        <ul>
+            <li><b>ธนาคารกรุงไทย (KTBCS):</b> ร่วมกันพัฒนาระบบ VAYU Cloud สำหรับองค์กรขนาดใหญ่ เพื่อลดต้นทุนการจัดการไอทีและยกระดับความปลอดภัยให้เป็นไปตามมาตรฐานธนาคารพาณิชย์</li>
+            <li><b>GIGABYTE & System Integrators:</b> พันธมิตรด้านฮาร์ดแวร์ระดับโลกในการสร้าง Enterprise Public Cloud ร่วมกับกลุ่มผู้รับเหมาวางระบบ (SI) ในไทย</li>
+            <li><b>สำนักงานนวัตกรรมแห่งชาติ (NIA):</b> เป็นฐานลูกค้าหลักในการนำโซลูชันคลาวด์ไปพัฒนาระบบนิเวศด้านนวัตกรรมของประเทศ ภายใต้โครงสร้าง G-Cloud</li>
+            <li><b>IDC Premier:</b> บริษัทผู้ผลิตสื่อออนไลน์ (techxcite.com) ย้ายระบบมาเพื่อรองรับแผน Digital Transformation และรับมือกับปริมาณทราฟฟิกมหาศาล</li>
+            <li><b>Bitkub:</b> กระดานเทรดสินทรัพย์ดิจิทัลอันดับ 1 เลือกใช้เพื่อการประมวลผลที่ต้องการ Low Latency ระดับมิลลิวินาที พร้อมมาตรฐาน ISO 27001</li>
+            <li><b>CP ALL (ซีพี ออลล์):</b> ใช้งานระบบคลาวด์เพื่อรองรับแอปพลิเคชัน 7-Eleven Delivery โดยอาศัยเทคโนโลยี Auto Scaling ขยายทรัพยากรแบบอัตโนมัติป้องกันเว็บไซต์ล่ม</li>
+        </ul>
+    </div>
+
+    <div class="page content-page">
+        <div class="page-number"></div>
+        <h2>11. การบริการหลังการขาย (Customer Support)</h2>
+        <p class="indent">จุดแข็งที่โดดเด่นของการบริการภายในประเทศคือ <b>การสนับสนุนทางเทคนิคโดยวิศวกรคนไทย ไร้กำแพงภาษา ตลอด 24 ชั่วโมง</b> บริษัทมีนโยบายการันตีความพร้อมใช้งานของเซิร์ฟเวอร์ (SLA Guarantee 99.99%) เพื่อสร้างความมั่นใจให้แก่องค์กร นอกจากนี้ยังมีช่องทางการรับเรื่องแจ้งปัญหาฉุกเฉินทั้งระบบ Ticket System บนแดชบอร์ด และสายด่วน Hotline พร้อมกันนี้ยังมีทีม Cloud Architect คอยให้บริการให้คำปรึกษาและช่วยออกแบบสถาปัตยกรรมระบบคลาวด์ให้เหมาะสมกับแต่ละองค์กรโดยไม่คิดค่าบริการเพิ่มเติม</p>
+
+        <h2>12. บทสรุปการศึกษา (Conclusion)</h2>
+        <p class="indent">จากการศึกษาวิเคราะห์ระบบ NIPA Cloud Space สามารถประเมินความสำเร็จของบริการและสรุปคุณค่าที่ระบบคลาวด์สัญชาติไทยมอบให้แก่องค์กรได้ในมิติต่างๆ ดังนี้</p>
+        
+        <p><b>มิติด้านเศรษฐศาสตร์และการควบคุมต้นทุน (Cost & Economy)</b><br>
+        <span class="indent" style="display:inline-block;">การประกาศนโยบาย "ไม่คิดค่าธรรมเนียม Bandwidth" สำหรับการโอนย้ายข้อมูลภายในประเทศ ถือเป็นกลยุทธ์สำคัญที่ทำให้องค์กรไทยประหยัดงบประมาณด้านไอที (IT Budget) ได้อย่างมหาศาล เมื่อรวมกับรูปแบบการชำระเงินตามจริง (Pay-as-you-go) จึงเกิดความยืดหยุ่นสูง ช่วยให้กลุ่มธุรกิจ Startup และ SME สามารถเข้าถึงเทคโนโลยีระดับองค์กรได้โดยไม่ต้องแบกรับภาระค่าใช้จ่ายก้อนใหญ่ล่วงหน้า</span></p>
+
+        <p><b>มิติด้านความมั่นคงทางไซเบอร์ (Security & Compliance)</b><br>
+        <span class="indent" style="display:inline-block;">ด้วยปรัชญา "อธิปไตยทางข้อมูล" (Data Sovereignty) ข้อมูลทั้งหมดจึงถูกจัดเก็บอยู่ในศูนย์ข้อมูลที่เป็นเกาะป้องกัน (Isolated) ภายในประเทศไทย 100% สอดรับกับเงื่อนไข พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล (PDPA) อย่างสมบูรณ์แบบ ทำให้ระบบของ NIPA Cloud ผ่านเกณฑ์การอนุมัติด้านความปลอดภัยที่เข้มงวดจากฝั่งธนาคารและภาครัฐ</span></p>
+
+        <p><b>บทสรุปภาพรวม (Final Verdict)</b><br>
+        <span class="indent" style="display:inline-block;">NIPA Cloud ไม่ได้เป็นเพียงผู้ให้บริการคลาวด์ส่วนท้องถิ่น (Local Cloud) เท่านั้น แต่เปรียบเสมือน "โครงสร้างพื้นฐานดิจิทัลแห่งชาติ" ที่ได้มาตรฐานสากล บริการดังกล่าวเข้ามาช่วยอุดช่องโหว่ด้านเทคโนโลยีให้องค์กรไทย และเป็นฟันเฟืองสำคัญในการขับเคลื่อนเศรษฐกิจดิจิทัลของประเทศให้มีขีดความสามารถทัดเทียมเวทีระดับโลก</span></p>
+    </div>
+</body>
+</html>
